@@ -22,7 +22,7 @@ public class OtoUPrimeExtra {
 
   @Override
   public String toString() {
-    return "exId:"+ eid +" "+extra;
+    return "exId:" + eid + " " + extra;
   }
 
   public UUID getEid() {
@@ -48,4 +48,5 @@ public class OtoUPrimeExtra {
   public void setVersion(Long version) {
     this.version = version;
   }
+
 }

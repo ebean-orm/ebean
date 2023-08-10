@@ -17,7 +17,7 @@ public class OtoUBPrime {
   /**
    * Master side of bi-directional PrimaryJoinColumn.
    */
-  @OneToOne(mappedBy = "prime")
+  @OneToOne(mappedBy = "prime", optional = false)
   OtoUBPrimeExtra extra;
 
   @Version
