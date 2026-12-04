@@ -4,6 +4,7 @@ import io.ebean.DB;
 import io.ebean.test.LoggedSql;
 import org.example.domain.DataWithFormulaMain;
 import org.example.domain.query.QDataWithFormulaMain;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -11,6 +12,12 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 class QDataWithFormulaMainTest {
+
+  @BeforeAll
+  static void initDatabase() {
+    // LoggedSql is only registered once the default database has started
+    DB.getDefault();
+  }
 
   @Test
   void testFilterMany() {
