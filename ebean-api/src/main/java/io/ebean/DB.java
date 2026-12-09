@@ -1,7 +1,6 @@
 package io.ebean;
 
 import org.jspecify.annotations.NullMarked;
-import org.jspecify.annotations.NullUnmarked;
 import org.jspecify.annotations.Nullable;
 import io.ebean.annotation.TxIsolation;
 import io.ebean.cache.ServerCacheManager;
@@ -90,7 +89,7 @@ public final class DB {
    *
    * @param name The name of the database
    */
-  @NullUnmarked
+  @Nullable
   public static Database byName(@Nullable String name) {
     return context.get(name);
   }
