@@ -1,6 +1,7 @@
 package io.ebeaninternal.server.querydefn;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import io.ebean.DtoQuery;
 import io.ebean.PagedList;
 import io.ebean.ProfileLocation;
@@ -13,7 +14,6 @@ import io.ebeaninternal.server.dto.DtoQueryPlan;
 import io.ebeaninternal.server.transaction.ExternalJdbcTransaction;
 
 import jakarta.persistence.PersistenceException;
-import javax.annotation.Nullable;
 import java.sql.Connection;
 import java.util.Collection;
 import java.util.List;
@@ -40,7 +40,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
   private String label;
   private ProfileLocation profileLocation;
   private final BindParams bindParams = new BindParams();
-  private SpiTransaction transaction;
+  private @Nullable SpiTransaction transaction;
 
   /**
    * Create given an underlying ORM query.
@@ -87,7 +87,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
   }
 
   @Override
-  public DtoQuery<T> usingTransaction(Transaction transaction) {
+  public DtoQuery<T> usingTransaction(@Nullable Transaction transaction) {
     this.transaction = (SpiTransaction) transaction;
     return this;
   }
@@ -189,7 +189,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
   }
 
   @Override
-  public DtoQuery<T> setParameter(int position, Object value) {
+  public DtoQuery<T> setParameter(int position, @Nullable Object value) {
     if (ormQuery != null) {
       ormQuery.setParameter(position, value);
     } else {
@@ -199,7 +199,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
   }
 
   @Override
-  public DtoQuery<T> setParameter(String paramName, Object value) {
+  public DtoQuery<T> setParameter(String paramName, @Nullable Object value) {
     if (ormQuery != null) {
       ormQuery.setParameter(paramName, value);
     } else {
@@ -219,7 +219,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
   }
 
   @Override
-  public DtoQuery<T> setParameters(Object... values) {
+  public DtoQuery<T> setParameters(@Nullable Object... values) {
     if (ormQuery != null) {
       ormQuery.setParameters(values);
     } else {
@@ -229,7 +229,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
   }
 
   @Override
-  public DtoQuery<T> setParameter(Object value) {
+  public DtoQuery<T> setParameter(@Nullable Object value) {
     if (ormQuery != null) {
       ormQuery.setParameter(value);
     } else {
@@ -253,6 +253,7 @@ public final class DefaultDtoQuery<T> extends AbstractQuery implements SpiDtoQue
     return ormQuery;
   }
 
+  @Nullable
   @Override
   public SpiTransaction transaction() {
     return transaction;

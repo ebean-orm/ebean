@@ -2,6 +2,7 @@ package io.ebean.xtest.internal.api;
 
 import io.ebeaninternal.server.query.STreeProperty;
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import io.ebean.*;
 import io.ebean.annotation.Platform;
 import io.ebean.annotation.TxIsolation;
@@ -342,13 +343,14 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
     return id;
   }
 
+  @Nullable
   @Override
   public Object beanId(Object bean) {
     return null;
   }
 
   @Override
-  public Map<String, ValuePair> diff(Object a, Object b) {
+  public Map<String, ValuePair> diff(@Nullable Object a, @Nullable Object b) {
     return null;
   }
 
@@ -388,6 +390,7 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
     return null;
   }
 
+  @Nullable
   @Override
   public Object nextId(Class<?> beanType) {
     return null;
@@ -511,6 +514,7 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
   public void register(TransactionCallback transactionCallback) throws PersistenceException {
   }
 
+  @Nullable
   @Override
   public <T> T publish(Class<T> beanType, Object id) {
     return null;
@@ -521,26 +525,29 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
     return null;
   }
 
+  @Nullable
   @Override
-  public <T> T publish(Class<T> beanType, Object id, Transaction transaction) {
+  public <T> T publish(Class<T> beanType, Object id, @Nullable Transaction transaction) {
     return null;
   }
 
   @Override
-  public <T> List<T> publish(Query<T> query, Transaction transaction) {
+  public <T> List<T> publish(Query<T> query, @Nullable Transaction transaction) {
+    return null;
+  }
+
+  @Nullable
+  @Override
+  public <T> T draftRestore(Class<T> beanType, Object id, @Nullable Transaction transaction) {
     return null;
   }
 
   @Override
-  public <T> T draftRestore(Class<T> beanType, Object id, Transaction transaction) {
+  public <T> List<T> draftRestore(Query<T> query, @Nullable Transaction transaction) {
     return null;
   }
 
-  @Override
-  public <T> List<T> draftRestore(Query<T> query, Transaction transaction) {
-    return null;
-  }
-
+  @Nullable
   @Override
   public <T> T draftRestore(Class<T> beanType, Object id) {
     return null;
@@ -576,6 +583,7 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
     return null;
   }
 
+  @Nullable
   @Override
   public Transaction currentTransaction() {
     return null;
@@ -607,6 +615,7 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
     return false;
   }
 
+  @Nullable
   @Override
   public <T> T find(Class<T> beanType, Object uid) {
     return null;
@@ -690,12 +699,12 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
   }
 
   @Override
-  public <A, T> List<A> findSingleAttributeList(SpiQuery<T> query) {
+  public <A, T> List<@Nullable A> findSingleAttributeList(SpiQuery<T> query) {
     return null;
   }
 
   @Override
-  public <A, T> Set<A> findSingleAttributeSet(SpiQuery<T> query) {
+  public <A, T> Set<@Nullable A> findSingleAttributeSet(SpiQuery<T> query) {
     return null;
   }
 
@@ -785,8 +794,9 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
   public void externalModification(String tableName, boolean inserted, boolean updated, boolean deleted) {
   }
 
+  @Nullable
   @Override
-  public <T> T find(Class<T> beanType, Object uid, Transaction transaction) {
+  public <T> T find(Class<T> beanType, Object uid, @Nullable Transaction transaction) {
     return null;
   }
 
@@ -972,7 +982,7 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
   }
 
   @Override
-  public Set<Property> checkUniqueness(Object bean, Transaction transaction, boolean useQueryCache, boolean skipClean) {
+  public Set<Property> checkUniqueness(Object bean, @Nullable Transaction transaction, boolean useQueryCache, boolean skipClean) {
     return Collections.emptySet();
   }
 

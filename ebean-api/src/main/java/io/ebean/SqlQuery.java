@@ -118,7 +118,7 @@ public interface SqlQuery extends Serializable, FindableQuery<SqlQuery, SqlRow> 
    *
    * }</pre>
    */
-  SqlQuery setParameters(Object... values);
+  SqlQuery setParameters(@Nullable Object... values);
 
   /**
    * Set the next bind parameter by position.
@@ -164,7 +164,7 @@ public interface SqlQuery extends Serializable, FindableQuery<SqlQuery, SqlRow> 
    *
    * @param value The value to bind
    */
-  SqlQuery setParameter(Object value);
+  SqlQuery setParameter(@Nullable Object value);
 
   /**
    * Set a null parameter by position.
@@ -197,7 +197,7 @@ public interface SqlQuery extends Serializable, FindableQuery<SqlQuery, SqlRow> 
    *       .findList();
    * }</pre>
    */
-  SqlQuery setParameter(int position, Object value);
+  SqlQuery setParameter(int position, @Nullable Object value);
 
   /**
    * Bind the array parameter by its index position for use with Postgres ANY.
@@ -219,7 +219,7 @@ public interface SqlQuery extends Serializable, FindableQuery<SqlQuery, SqlRow> 
   /**
    * Bind the named parameter value.
    */
-  SqlQuery setParameter(String name, Object value);
+  SqlQuery setParameter(String name, @Nullable Object value);
 
   /**
    * Bind the named array parameter which we would use with Postgres ANY.
@@ -327,7 +327,7 @@ public interface SqlQuery extends Serializable, FindableQuery<SqlQuery, SqlRow> 
      * Execute the query using the given transaction.
      */
     @Override
-    TypeQuery<T> usingTransaction(Transaction transaction);
+    TypeQuery<T> usingTransaction(@Nullable Transaction transaction);
 
     /**
      * Execute the query using the given connection.

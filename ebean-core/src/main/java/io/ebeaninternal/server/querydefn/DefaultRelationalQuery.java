@@ -32,7 +32,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
   private int timeout;
   private int bufferFetchSizeHint;
   private final BindParams bindParams = new BindParams();
-  private SpiTransaction transaction;
+  private @Nullable SpiTransaction transaction;
 
   /**
    * Additional supply a query detail object.
@@ -42,13 +42,14 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
     this.query = query;
   }
 
+  @Nullable
   @Override
   public SpiTransaction transaction() {
     return transaction;
   }
 
   @Override
-  public SqlQuery usingTransaction(Transaction transaction) {
+  public SqlQuery usingTransaction(@Nullable Transaction transaction) {
     this.transaction = (SpiTransaction) transaction;
     return this;
   }
@@ -70,7 +71,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
     return useMaster;
   }
 
-  private void transaction(Transaction transaction) {
+  private void transaction(@Nullable Transaction transaction) {
     this.transaction = (SpiTransaction) transaction;
   }
 
@@ -94,6 +95,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
     server.findEachRow(this, consumer);
   }
 
+  @Nullable
   @Override
   public SqlRow findOne() {
     return server.findOne(this);
@@ -105,13 +107,13 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
   }
 
   @Override
-  public DefaultRelationalQuery setParameters(Object... values) {
+  public DefaultRelationalQuery setParameters(@Nullable Object... values) {
     bindParams.setNextParameters(values);
     return this;
   }
 
   @Override
-  public DefaultRelationalQuery setParameter(Object value) {
+  public DefaultRelationalQuery setParameter(@Nullable Object value) {
     bindParams.setNextParameter(value);
     return this;
   }
@@ -129,7 +131,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
   }
 
   @Override
-  public DefaultRelationalQuery setParameter(int position, Object value) {
+  public DefaultRelationalQuery setParameter(int position, @Nullable Object value) {
     bindParams.setParameter(position, value);
     return this;
   }
@@ -141,7 +143,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
   }
 
   @Override
-  public DefaultRelationalQuery setParameter(String paramName, Object value) {
+  public DefaultRelationalQuery setParameter(String paramName, @Nullable Object value) {
     bindParams.setParameter(paramName, value);
     return this;
   }
@@ -276,7 +278,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
     }
 
     @Override
-    public TypeQuery<T> usingTransaction(Transaction transaction) {
+    public TypeQuery<T> usingTransaction(@Nullable Transaction transaction) {
       transaction(transaction);
       return this;
     }
@@ -292,6 +294,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
       DefaultRelationalQuery.this.cancel();
     }
 
+    @Nullable
     @Override
     public T findOne() {
       return findSingleAttribute(type);
@@ -332,7 +335,7 @@ public final class DefaultRelationalQuery extends AbstractQuery implements SpiSq
     }
 
     @Override
-    public TypeQuery<T> usingTransaction(Transaction transaction) {
+    public TypeQuery<T> usingTransaction(@Nullable Transaction transaction) {
       transaction(transaction);
       return this;
     }

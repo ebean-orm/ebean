@@ -155,7 +155,7 @@ class SimpleQueryBeanWriter {
     if (dbName == null) {
       writer.append("    super(%s.class);", beanFullName).eol();
     } else {
-      writer.append("    super(%s.class, io.ebean.DB.byName(\"%s\"));", beanFullName, dbName).eol();
+      writer.append("    super(%s.class, java.util.Objects.requireNonNull(io.ebean.DB.byName(\"%s\")));", beanFullName, dbName).eol();
     }
     writer.append("  }").eol();
     writer.eol();

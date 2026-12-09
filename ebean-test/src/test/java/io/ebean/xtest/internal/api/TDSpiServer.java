@@ -1,6 +1,7 @@
 package io.ebean.xtest.internal.api;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import io.ebean.*;
 import io.ebean.annotation.Platform;
 import io.ebean.annotation.TxIsolation;
@@ -15,7 +16,6 @@ import io.ebean.plugin.Property;
 import io.ebean.plugin.SpiServer;
 import io.ebean.text.json.JsonContext;
 
-import javax.annotation.Nullable;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PersistenceException;
 import javax.sql.DataSource;
@@ -82,6 +82,7 @@ public class TDSpiServer implements SpiServer {
     return null;
   }
 
+  @Nullable
   @Override
   public Object beanId(Object bean) {
     return null;
@@ -93,7 +94,7 @@ public class TDSpiServer implements SpiServer {
   }
 
   @Override
-  public Map<String, ValuePair> diff(Object newBean, Object oldBean) {
+  public Map<String, ValuePair> diff(@Nullable Object newBean, @Nullable Object oldBean) {
     return null;
   }
 
@@ -137,6 +138,7 @@ public class TDSpiServer implements SpiServer {
   public void lock(Object bean) {
   }
 
+  @Nullable
   @Override
   public Object nextId(Class<?> beanType) {
     return null;
@@ -222,6 +224,7 @@ public class TDSpiServer implements SpiServer {
     return null;
   }
 
+  @Nullable
   @Override
   public Transaction currentTransaction() {
     return null;
@@ -373,8 +376,9 @@ public class TDSpiServer implements SpiServer {
 
   }
 
+  @Nullable
   @Override
-  public <T> T find(Class<T> beanType, Object id, Transaction transaction) {
+  public <T> T find(Class<T> beanType, Object id, @Nullable Transaction transaction) {
     return null;
   }
 
@@ -389,7 +393,7 @@ public class TDSpiServer implements SpiServer {
   }
 
   @Override
-  public Set<Property> checkUniqueness(Object bean, Transaction transaction, boolean useQueryCache, boolean skipClean) {
+  public Set<Property> checkUniqueness(Object bean, @Nullable Transaction transaction, boolean useQueryCache, boolean skipClean) {
     return null;
   }
 
@@ -528,18 +532,20 @@ public class TDSpiServer implements SpiServer {
     return null;
   }
 
+  @Nullable
   @Override
-  public <T> T publish(Class<T> beanType, Object id, Transaction transaction) {
+  public <T> T publish(Class<T> beanType, Object id, @Nullable Transaction transaction) {
     return null;
   }
 
+  @Nullable
   @Override
   public <T> T publish(Class<T> beanType, Object id) {
     return null;
   }
 
   @Override
-  public <T> List<T> publish(Query<T> query, Transaction transaction) {
+  public <T> List<T> publish(Query<T> query, @Nullable Transaction transaction) {
     return null;
   }
 
@@ -548,18 +554,20 @@ public class TDSpiServer implements SpiServer {
     return null;
   }
 
+  @Nullable
   @Override
-  public <T> T draftRestore(Class<T> beanType, Object id, Transaction transaction) {
+  public <T> T draftRestore(Class<T> beanType, Object id, @Nullable Transaction transaction) {
     return null;
   }
 
+  @Nullable
   @Override
   public <T> T draftRestore(Class<T> beanType, Object id) {
     return null;
   }
 
   @Override
-  public <T> List<T> draftRestore(Query<T> query, Transaction transaction) {
+  public <T> List<T> draftRestore(Query<T> query, @Nullable Transaction transaction) {
     return null;
   }
 

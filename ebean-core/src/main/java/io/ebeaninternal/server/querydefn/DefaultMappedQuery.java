@@ -7,6 +7,7 @@ import io.ebean.PagedList;
 import io.ebean.Transaction;
 import io.ebeaninternal.api.SpiEbeanServer;
 import io.ebeaninternal.api.SpiQuery;
+import org.jspecify.annotations.Nullable;
 
 import java.sql.Connection;
 import java.util.List;
@@ -138,7 +139,7 @@ public final class DefaultMappedQuery<T, D> implements MappedQuery<D> {
   }
 
   @Override
-  public MappedQuery<D> usingTransaction(Transaction transaction) {
+  public MappedQuery<D> usingTransaction(@Nullable Transaction transaction) {
     query.usingTransaction(transaction);
     return this;
   }

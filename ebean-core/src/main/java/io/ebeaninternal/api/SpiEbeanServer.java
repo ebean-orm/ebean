@@ -379,9 +379,9 @@ public interface SpiEbeanServer extends SpiServer, BeanCollectionLoader {
 
   <K, T> Map<K, T> findMap(SpiQuery<T> query);
 
-  <A, T> List<A> findSingleAttributeList(SpiQuery<T> query);
+  <A, T> List<@Nullable A> findSingleAttributeList(SpiQuery<T> query);
 
-  <A, T> Set<A> findSingleAttributeSet(SpiQuery<T> query);
+  <A, T> Set<@Nullable A> findSingleAttributeSet(SpiQuery<T> query);
 
   @Nullable
   <T> T findOne(SpiQuery<T> query);

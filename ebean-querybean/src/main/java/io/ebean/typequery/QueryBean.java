@@ -744,7 +744,7 @@ public abstract class QueryBean<T, R extends QueryBean<T, R>> implements IQueryB
   }
 
   @Override
-  public final R usingTransaction(Transaction transaction) {
+  public final R usingTransaction(@Nullable Transaction transaction) {
     query.usingTransaction(transaction);
     return root;
   }
@@ -820,12 +820,12 @@ public abstract class QueryBean<T, R extends QueryBean<T, R>> implements IQueryB
   }
 
   @Override
-  public final <A> List<A> findSingleAttributeList() {
+  public final <A> List<@Nullable A> findSingleAttributeList() {
     return query.findSingleAttributeList();
   }
 
   @Override
-  public final <A> Set<A> findSingleAttributeSet() {
+  public final <A> Set<@Nullable A> findSingleAttributeSet() {
     return query.findSingleAttributeSet();
   }
 
@@ -905,6 +905,7 @@ public abstract class QueryBean<T, R extends QueryBean<T, R>> implements IQueryB
     return query.deletePermanent();
   }
 
+  @Nullable
   @Override
   public final String getGeneratedSql() {
     return query.getGeneratedSql();

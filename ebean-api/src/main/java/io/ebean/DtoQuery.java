@@ -1,6 +1,7 @@
 package io.ebean;
 
 import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -54,7 +55,7 @@ public interface DtoQuery<T> extends StreamableQuery<DtoQuery<T>, T> {
    * <p>
    * A convenience for multiple calls to {@link #setParameter(Object)}
    */
-  DtoQuery<T> setParameters(Object... value);
+  DtoQuery<T> setParameters(@Nullable Object... value);
 
   /**
    * Bind the next parameter using index position.
@@ -62,12 +63,12 @@ public interface DtoQuery<T> extends StreamableQuery<DtoQuery<T>, T> {
    * Bind the parameter using index position starting at 1 and incrementing.
    * <p>
    */
-  DtoQuery<T> setParameter(Object value);
+  DtoQuery<T> setParameter(@Nullable Object value);
 
   /**
    * Bind the named parameter.
    */
-  DtoQuery<T> setParameter(String name, Object value);
+  DtoQuery<T> setParameter(String name, @Nullable Object value);
 
   /**
    * Bind the named parameter to SQL NULL.
@@ -95,7 +96,7 @@ public interface DtoQuery<T> extends StreamableQuery<DtoQuery<T>, T> {
   /**
    * Bind the parameter by its index position (1 based like JDBC).
    */
-  DtoQuery<T> setParameter(int position, Object value);
+  DtoQuery<T> setParameter(int position, @Nullable Object value);
 
   /**
    * Set a positioned parameter to SQL NULL.

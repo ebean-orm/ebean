@@ -55,9 +55,9 @@ public interface FindableQuery<SELF extends FindableQuery<SELF, T>, T> extends C
   }
 
   /**
-   * Execute the query using the given transaction.
+   * Execute the query using the given transaction. Pass null to clear the explicit transaction.
    */
-  SELF usingTransaction(Transaction transaction);
+  SELF usingTransaction(@Nullable Transaction transaction);
 
   /**
    * Execute the query using the given connection.

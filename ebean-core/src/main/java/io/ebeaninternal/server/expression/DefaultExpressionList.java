@@ -324,7 +324,7 @@ public class DefaultExpressionList<T> implements SpiExpressionList<T> {
   }
 
   @Override
-  public Query<T> usingTransaction(Transaction transaction) {
+  public Query<T> usingTransaction(@Nullable Transaction transaction) {
     return query.usingTransaction(transaction);
   }
 
@@ -414,12 +414,12 @@ public class DefaultExpressionList<T> implements SpiExpressionList<T> {
   }
 
   @Override
-  public <A> List<A> findSingleAttributeList() {
+  public <A> List<@Nullable A> findSingleAttributeList() {
     return query.findSingleAttributeList();
   }
 
   @Override
-  public <A> Set<A> findSingleAttributeSet() {
+  public <A> Set<@Nullable A> findSingleAttributeSet() {
     return query.findSingleAttributeSet();
   }
 
@@ -765,7 +765,7 @@ public class DefaultExpressionList<T> implements SpiExpressionList<T> {
   }
 
   @Override
-  public ExpressionList<T> eqOrNull(String propertyName, Object value) {
+  public ExpressionList<T> eqOrNull(String propertyName, @Nullable Object value) {
     return add(expr.eqOrNull(propertyName, value));
   }
 
