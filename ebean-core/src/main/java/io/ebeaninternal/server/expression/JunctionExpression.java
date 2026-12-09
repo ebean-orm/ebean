@@ -298,7 +298,7 @@ final class JunctionExpression<T> implements SpiJunction<T>, SpiExpression, Expr
   }
 
   @Override
-  public ExpressionList<T> eqOrNull(String propertyName, @Nullable Object value) {
+  public ExpressionList<T> eqOrNull(String propertyName, Object value) {
     return exprList.eqOrNull(propertyName, value);
   }
 
@@ -328,7 +328,7 @@ final class JunctionExpression<T> implements SpiJunction<T>, SpiExpression, Expr
   }
 
   @Override
-  public Query<T> usingTransaction(@Nullable Transaction transaction) {
+  public Query<T> usingTransaction(Transaction transaction) {
     return exprList.usingTransaction(transaction);
   }
 
@@ -458,12 +458,12 @@ final class JunctionExpression<T> implements SpiJunction<T>, SpiExpression, Expr
   }
 
   @Override
-  public <A> List<@Nullable A> findSingleAttributeList() {
+  public <A> List<A> findSingleAttributeList() {
     return exprList.findSingleAttributeList();
   }
 
   @Override
-  public <A> Set<@Nullable A> findSingleAttributeSet() {
+  public <A> Set<A> findSingleAttributeSet() {
     return exprList.findSingleAttributeSet();
   }
 

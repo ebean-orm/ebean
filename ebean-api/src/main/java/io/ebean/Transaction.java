@@ -6,7 +6,6 @@ import io.ebean.config.DatabaseConfig;
 import io.ebean.config.DocStoreConfig;
 
 import jakarta.persistence.PersistenceException;
-import org.jspecify.annotations.Nullable;
 import java.sql.Connection;
 
 /**
@@ -27,7 +26,6 @@ public interface Transaction extends AutoCloseable {
    * @see DB#currentTransaction()
    * @see Database#currentTransaction()
    */
-  @Nullable
   static Transaction current() {
     return DB.currentTransaction();
   }

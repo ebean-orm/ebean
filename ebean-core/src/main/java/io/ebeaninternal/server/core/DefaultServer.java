@@ -505,7 +505,7 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
   }
 
   @Override
-  public Map<String, ValuePair> diff(@Nullable Object a, @Nullable Object b) {
+  public Map<String, ValuePair> diff(@Nullable Object a, Object b) {
     if (a == null) {
       return Collections.emptyMap();
     }
@@ -754,7 +754,6 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
     return t;
   }
 
-  @Nullable
   @Override
   public Transaction currentTransaction() {
     return transactionManager.active();
@@ -762,7 +761,7 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
 
   @Override
   public void flush() {
-    Objects.requireNonNull(currentTransaction(), "No active transaction").flush();
+    currentTransaction().flush();
   }
 
   @Override
@@ -773,7 +772,6 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
     }
   }
 
-  @Nullable
   @Override
   public Object nextId(Class<?> beanType) {
     return descriptor(beanType).nextId(null);
@@ -930,7 +928,6 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
     return new DefaultCallableSql(this, sql.trim());
   }
 
-  @Nullable
   @Override
   public <T> T find(Class<T> beanType, Object uid) {
     return find(beanType, uid, null);
@@ -939,7 +936,6 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
   /**
    * Find a bean using its unique id.
    */
-  @Nullable
   @Override
   public <T> T find(Class<T> beanType, Object id, @Nullable Transaction transaction) {
     Objects.requireNonNull(id);
@@ -1140,13 +1136,13 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
 
   @Override
   @SuppressWarnings("unchecked")
-  public <A, T> List<@Nullable A> findSingleAttributeList(SpiQuery<T> query) {
+  public <A, T> List<A> findSingleAttributeList(SpiQuery<T> query) {
     SpiOrmQueryRequest<T> request = buildQueryRequest(Type.ATTRIBUTE, query);
     request.query().setSingleAttribute();
     request.prepareQuery();
     Object result = request.getFromQueryCache();
     if (result != null) {
-      return (List<@Nullable A>) result;
+      return (List<A>) result;
     }
     try {
       request.initTransIfRequired();
@@ -1158,13 +1154,13 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
 
   @Override
   @SuppressWarnings("unchecked")
-  public <A, T> Set<@Nullable A> findSingleAttributeSet(SpiQuery<T> query) {
+  public <A, T> Set<A> findSingleAttributeSet(SpiQuery<T> query) {
     SpiOrmQueryRequest<T> request = buildQueryRequest(Type.ATTRIBUTE_SET, query);
     request.query().setSingleAttribute();
     request.prepareQuery();
     Object result = request.getFromQueryCache();
     if (result != null) {
-      return (Set<@Nullable A>) result;
+      return (Set<A>) result;
     }
     try {
       request.initTransIfRequired();
@@ -2024,7 +2020,6 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
     return desc(bean.getClass()).convertSetId(id, eb);
   }
 
-  @Nullable
   @Override
   public Object beanId(Object bean) {
     EntityBean eb = checkEntityBean(bean);

@@ -49,7 +49,7 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
   private final BeanDescriptor<T> rootBeanDescriptor;
   private BeanDescriptor<T> beanDescriptor;
   private SpiEbeanServer server;
-  private @Nullable SpiTransaction transaction;
+  private SpiTransaction transaction;
   /**
    * For lazy loading of ManyToMany we need to add a join to the intersection table. This is that
    * join to the intersection table.
@@ -77,7 +77,7 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
   private OrderBy<T> orderBy;
   private String loadMode;
   private String loadDescription;
-  private @Nullable String generatedSql;
+  private String generatedSql;
   private String lazyLoadProperty;
   private String lazyLoadManyPath;
   private boolean allowLoadErrors;
@@ -1480,14 +1480,13 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
     return this;
   }
 
-  @Nullable
   @Override
   public SpiTransaction transaction() {
     return transaction;
   }
 
   @Override
-  public final Query<T> usingTransaction(@Nullable Transaction transaction) {
+  public final Query<T> usingTransaction(Transaction transaction) {
     this.transaction = (SpiTransaction) transaction;
     return this;
   }
@@ -1628,19 +1627,18 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
   }
 
   @Override
-  public final <A> List<@Nullable A> findSingleAttributeList() {
+  public final <A> List<A> findSingleAttributeList() {
     return server.findSingleAttributeList(this);
   }
 
   @Override
-  public final <A> Set<@Nullable A> findSingleAttributeSet() {
+  public final <A> Set<A> findSingleAttributeSet() {
     return server.findSingleAttributeSet(this);
   }
 
-  @Nullable
   @Override
   public final <A> A findSingleAttribute() {
-    List<@Nullable A> list = findSingleAttributeList();
+    List<A> list = findSingleAttributeList();
     return !list.isEmpty() ? list.get(0) : null;
   }
 
@@ -1649,7 +1647,6 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
     return Optional.ofNullable(findSingleAttribute());
   }
 
-  @Nullable
   @Override
   public final T findOne() {
     return server.findOne(this);
@@ -1710,13 +1707,13 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
   }
 
   @Override
-  public final Query<T> setParameter(@Nullable Object value) {
+  public final Query<T> setParameter(Object value) {
     initBindParams().setNextParameter(value);
     return this;
   }
 
   @Override
-  public final Query<T> setParameters(@Nullable Object... values) {
+  public final Query<T> setParameters(Object... values) {
     initBindParams().setNextParameters(values);
     return this;
   }
@@ -1727,7 +1724,7 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
    * have in the query.
    */
   @Override
-  public final Query<T> setParameter(int position, @Nullable Object value) {
+  public final Query<T> setParameter(int position, Object value) {
     initBindParams().setParameter(position, value);
     return this;
   }
@@ -1736,7 +1733,7 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
    * Set a named bind parameter. Named parameters have a colon to prefix the name.
    */
   @Override
-  public final Query<T> setParameter(String name, @Nullable Object value) {
+  public final Query<T> setParameter(String name, Object value) {
     if (namedParams != null) {
       ONamedParam param = namedParams.get(name);
       if (param != null) {
@@ -1938,7 +1935,6 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
     return this;
   }
 
-  @Nullable
   @Override
   public final Object getId() {
     return id;
@@ -2025,7 +2021,6 @@ public class DefaultOrmQuery<T> extends AbstractQuery implements SpiQuery<T> {
     return textExpressions;
   }
 
-  @Nullable
   @Override
   public final String getGeneratedSql() {
     return generatedSql;

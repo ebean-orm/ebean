@@ -580,7 +580,6 @@ public interface QueryBuilder<SELF extends QueryBuilder<SELF, T>, T> extends Que
    * This is only available after the query has been executed and provided only
    * for informational purposes.
    */
-  @Nullable
   String getGeneratedSql();
 
   /**
@@ -761,9 +760,9 @@ public interface QueryBuilder<SELF extends QueryBuilder<SELF, T>, T> extends Que
    *
    * }</pre>
    *
-   * @return the list of values for the selected property, including null for SQL NULL
+   * @return the list of values for the selected property
    */
-  <A> List<@Nullable A> findSingleAttributeList();
+  <A> List<A> findSingleAttributeList();
 
   /**
    * Execute the query returning a single value or null for a single property.
@@ -803,9 +802,9 @@ public interface QueryBuilder<SELF extends QueryBuilder<SELF, T>, T> extends Que
   <A> Optional<A> findSingleAttributeOrEmpty();
 
   /**
-   * Execute the query returning a set of values for a single property, including null for SQL NULL.
+   * Execute the query returning a hashset of values for a single property.
    */
-  <A> Set<@Nullable A> findSingleAttributeSet();
+  <A> Set<A> findSingleAttributeSet();
 
   /**
    * Return versions of a @History entity bean.

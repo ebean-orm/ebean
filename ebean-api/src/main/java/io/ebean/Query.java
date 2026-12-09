@@ -242,7 +242,7 @@ public interface Query<T> extends QueryBuilder<Query<T>, T> {
    * @param name  the parameter name
    * @param value the parameter value
    */
-  Query<T> setParameter(String name, @Nullable Object value);
+  Query<T> setParameter(String name, Object value);
 
   /**
    * Set an ordered bind parameter according to its position. Note that the
@@ -262,7 +262,7 @@ public interface Query<T> extends QueryBuilder<Query<T>, T> {
    * @param position the parameter bind position starting from 1 (not 0)
    * @param value    the parameter bind value.
    */
-  Query<T> setParameter(int position, @Nullable Object value);
+  Query<T> setParameter(int position, Object value);
 
   /**
    * Bind the next positioned parameter.
@@ -279,14 +279,14 @@ public interface Query<T> extends QueryBuilder<Query<T>, T> {
    *
    * }</pre>
    */
-  Query<T> setParameter(@Nullable Object value);
+  Query<T> setParameter(Object value);
 
   /**
    * Bind all the positioned parameters.
    * <p>
    * A convenience for multiple calls to {@link #setParameter(Object)}
    */
-  Query<T> setParameters(@Nullable Object... values);
+  Query<T> setParameters(Object... values);
 
   /**
    * Set the Id value to query. This is used with findOne().

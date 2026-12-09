@@ -210,7 +210,7 @@ public interface ExpressionList<T> {
   /**
    * Execute the query using the given transaction.
    */
-  Query<T> usingTransaction(@Nullable Transaction transaction);
+  Query<T> usingTransaction(Transaction transaction);
 
   /**
    * Execute the query using the given connection.
@@ -372,18 +372,18 @@ public interface ExpressionList<T> {
    *
    * }</pre>
    *
-   * @return the list of values for the selected property, including null for SQL NULL
+   * @return the list of values for the selected property
    */
-  <A> List<@Nullable A> findSingleAttributeList();
+  <A> List<A> findSingleAttributeList();
 
   /**
    * Executes the query returning a set of values for a single property.
    * <p>
    * This can be used to cache sets.
    *
-   * @return a set of values for the selected property, including null for SQL NULL
+   * @return a HashSet of values for the selegted property
    */
-  <A> Set<@Nullable A> findSingleAttributeSet();
+  <A> Set<A> findSingleAttributeSet();
 
   /**
    * Execute a query returning a single value of a single property/column.
@@ -399,7 +399,7 @@ public interface ExpressionList<T> {
    */
   @Nullable
   default <A> A findSingleAttribute() {
-    List<@Nullable A> list = findSingleAttributeList();
+    List<A> list = findSingleAttributeList();
     return !list.isEmpty() ? list.get(0) : null;
   }
 
@@ -894,7 +894,7 @@ public interface ExpressionList<T> {
   /**
    * Equal To or Null - property is equal to a given value or null.
    */
-  ExpressionList<T> eqOrNull(String propertyName, @Nullable Object value);
+  ExpressionList<T> eqOrNull(String propertyName, Object value);
 
   /**
    * Not Equal To the result of a sub-query.

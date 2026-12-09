@@ -235,7 +235,7 @@ final class DefaultFetchGroupQuery<T> implements SpiFetchGroupQuery<T>, SpiQuery
   }
 
   @Override
-  public Query<T> usingTransaction(@Nullable Transaction transaction) {
+  public Query<T> usingTransaction(Transaction transaction) {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 
@@ -305,12 +305,12 @@ final class DefaultFetchGroupQuery<T> implements SpiFetchGroupQuery<T>, SpiQuery
   }
 
   @Override
-  public <A> List<@Nullable A> findSingleAttributeList() {
+  public <A> List<A> findSingleAttributeList() {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 
   @Override
-  public <A> Set<@Nullable A> findSingleAttributeSet() {
+  public <A> Set<A> findSingleAttributeSet() {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 
@@ -401,22 +401,22 @@ final class DefaultFetchGroupQuery<T> implements SpiFetchGroupQuery<T>, SpiQuery
   }
 
   @Override
-  public Query<T> setParameter(String name, @Nullable Object value) {
+  public Query<T> setParameter(String name, Object value) {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 
   @Override
-  public Query<T> setParameter(int position, @Nullable Object value) {
+  public Query<T> setParameter(int position, Object value) {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 
   @Override
-  public Query<T> setParameter(@Nullable Object value) {
+  public Query<T> setParameter(Object value) {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 
   @Override
-  public Query<T> setParameters(@Nullable Object... values) {
+  public Query<T> setParameters(Object... values) {
     throw new RuntimeException("EB102: Only select() and fetch() clause is allowed on FetchGroup");
   }
 

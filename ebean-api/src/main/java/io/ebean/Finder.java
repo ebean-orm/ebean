@@ -3,7 +3,6 @@ package io.ebean;
 import org.jspecify.annotations.NullMarked;
 import org.jspecify.annotations.Nullable;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Intended to be used as a base class for 'Finder' implementations that can then
@@ -72,7 +71,7 @@ public class Finder<I, T> {
   /**
    * The name of the database this finder will use, null for the default database.
    */
-  private final @Nullable String _$dbName;
+  private final String _$dbName;
 
   /**
    * Create with the type of the entity bean.
@@ -104,32 +103,28 @@ public class Finder<I, T> {
   /**
    * Create with the type of the entity bean and specific database name.
    */
-  public Finder(Class<T> type, @Nullable String databaseName) {
+  public Finder(Class<T> type, String databaseName) {
     this.type = type;
     this._$dbName = databaseName;
   }
 
   /**
-   * Return the current transaction, or null if there is no current transaction in scope.
+   * Return the current transaction.
    */
-  @Nullable
   public Transaction currentTransaction() {
-    return requireDatabase().currentTransaction();
+    return db().currentTransaction();
   }
 
   /**
    * Flush the JDBC batch on the current transaction.
    */
   public void flush() {
-    requireDatabase().flush();
+    db().flush();
   }
 
   /**
-   * Return the database this finder will use, or null if it uses an unavailable default.
-   *
-   * @see DB#byName(String)
+   * Return the Database this finder will use.
    */
-  @Nullable
   public Database db() {
     return DB.byName(_$dbName);
   }
@@ -139,16 +134,10 @@ public class Finder<I, T> {
    * <p>
    * This is equivalent to {@link DB#byName(String)}
    *
-   * @param databaseName The database name, or null or empty for the default database.
-   * @return the database, or null if the default was requested and is unavailable
+   * @param databaseName The name of the Database. If this is null then the default database is returned.
    */
-  @Nullable
-  public Database db(@Nullable String databaseName) {
+  public Database db(String databaseName) {
     return DB.byName(databaseName);
-  }
-
-  private Database requireDatabase() {
-    return Objects.requireNonNull(db(), "No database configured for this finder");
   }
 
   /**
@@ -157,7 +146,7 @@ public class Finder<I, T> {
    * Equivalent to {@link Database#reference(Class, Object)}
    */
   public T ref(I id) {
-    return requireDatabase().reference(type, id);
+    return db().reference(type, id);
   }
 
   /**
@@ -167,7 +156,7 @@ public class Finder<I, T> {
    */
   @Nullable
   public T byId(I id) {
-    return requireDatabase().find(type, id);
+    return db().find(type, id);
   }
 
   /**
@@ -176,7 +165,7 @@ public class Finder<I, T> {
    * Equivalent to {@link Database#delete(Class, Object)}
    */
   public void deleteById(I id) {
-    requireDatabase().delete(type, id);
+    db().delete(type, id);
   }
 
   /**
@@ -205,7 +194,7 @@ public class Finder<I, T> {
    * Equivalent to {@link Database#update(Class)}
    */
   public UpdateQuery<T> update() {
-    return requireDatabase().update(type);
+    return db().update(type);
   }
 
   /**
@@ -214,21 +203,21 @@ public class Finder<I, T> {
    * Equivalent to {@link Database#find(Class)}
    */
   public Query<T> query() {
-    return requireDatabase().find(type);
+    return db().find(type);
   }
 
   /**
    * Creates a native sql query.
    */
   public Query<T> nativeSql(String nativeSql) {
-    return requireDatabase().findNative(type, nativeSql);
+    return db().findNative(type, nativeSql);
   }
 
   /**
    * Creates a query using the ORM query language.
    */
   public Query<T> query(String ormQuery) {
-    return requireDatabase().createQuery(type, ormQuery);
+    return db().createQuery(type, ormQuery);
   }
 
 }
