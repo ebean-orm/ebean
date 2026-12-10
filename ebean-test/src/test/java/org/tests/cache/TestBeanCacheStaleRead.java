@@ -7,11 +7,13 @@ import io.ebean.event.BeanPostLoad;
 import jakarta.persistence.OptimisticLockException;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.Test;
-import org.tests.model.basic.EBasicVer;
+import org.tests.model.basic.UUOne;
+import org.tests.model.basic.UUTwo;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.SQLException;
+import java.util.UUID;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -34,21 +36,21 @@ class TestBeanCacheStaleRead {
 
   @Test
   void findByIdMissOverlappingCommit_doesNotCacheStaleRow() throws Exception {
-    EBasicVer bean = new EBasicVer("before");
+    UUOne bean = new UUOne("before", UUID.randomUUID());
     db.save(bean);
-    Integer id = bean.getId();
+    UUID id = bean.getId();
 
-    db.find(EBasicVer.class, id);
-    db.cacheManager().clear(EBasicVer.class);
+    db.find(UUOne.class, id);
+    db.cacheManager().clear(UUOne.class);
 
     // reader misses the bean cache, reads the row and is then held in postLoad
     postLoad.arm();
-    Thread reader = new Thread(() -> db.find(EBasicVer.class, id));
+    Thread reader = new Thread(() -> db.find(UUOne.class, id));
     reader.start();
     assertThat(postLoad.awaitLoaded()).isTrue();
 
     // writer commits while the reader is held
-    EBasicVer writer = db.find(EBasicVer.class).setBeanCacheMode(CacheMode.OFF).setId(id).findOne();
+    UUOne writer = db.find(UUOne.class).setBeanCacheMode(CacheMode.OFF).setId(id).findOne();
     writer.setName("after");
     db.save(writer);
 
@@ -57,7 +59,7 @@ class TestBeanCacheStaleRead {
     reader.join(TimeUnit.SECONDS.toMillis(10));
     assertThat(reader.isAlive()).isFalse();
 
-    EBasicVer found = db.find(EBasicVer.class, id);
+    UUOne found = db.find(UUOne.class, id);
     assertThat(found.getName()).isEqualTo("after");
 
     found.setName("after2");
@@ -66,27 +68,27 @@ class TestBeanCacheStaleRead {
 
   @Test
   void optimisticLockOnUpdate_evictsStaleBeanCacheEntry() throws SQLException {
-    EBasicVer bean = new EBasicVer("before");
+    UUOne bean = new UUOne("before", UUID.randomUUID());
     db.save(bean);
-    Integer id = bean.getId();
+    UUID id = bean.getId();
 
     // populate the bean cache then change the row behind ebean's back
-    db.find(EBasicVer.class, id);
+    db.find(UUOne.class, id);
     try (Connection connection = db.dataSource().getConnection();
-         PreparedStatement stmt = connection.prepareStatement("update e_basicver set name = ?, last_update = current_timestamp where id = ?")) {
+         PreparedStatement stmt = connection.prepareStatement("update uuone set name = ?, version = version + 1 where id = ?")) {
       stmt.setString(1, "external");
-      stmt.setInt(2, id);
+      stmt.setObject(2, id);
       assertThat(stmt.executeUpdate()).isEqualTo(1);
       connection.commit();
     }
 
-    EBasicVer stale = db.find(EBasicVer.class, id);
+    UUOne stale = db.find(UUOne.class, id);
     assertThat(stale.getName()).isEqualTo("before");
 
     stale.setName("fromStale");
     assertThatThrownBy(() -> db.save(stale)).isInstanceOf(OptimisticLockException.class);
 
-    assertThat(db.find(EBasicVer.class, id).getName()).isEqualTo("external");
+    assertThat(db.find(UUOne.class, id).getName()).isEqualTo("external");
   }
 
   private static Database createDatabase() {
@@ -104,7 +106,8 @@ class TestBeanCacheStaleRead {
       .ddlGenerate(true)
       .ddlRun(true)
       .ddlExtra(false)
-      .addClass(EBasicVer.class)
+      .addClass(UUOne.class)
+      .addClass(UUTwo.class)
       .add(postLoad)
       .loadFromProperties()
       .build();
