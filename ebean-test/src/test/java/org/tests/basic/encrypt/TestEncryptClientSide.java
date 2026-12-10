@@ -1,10 +1,10 @@
 package org.tests.basic.encrypt;
 
 import io.ebean.DB;
-import io.ebean.test.LoggedSql;
 import io.ebean.Database;
 import io.ebean.DatabaseBuilder;
 import io.ebean.dbmigration.DbMigration;
+import io.ebean.test.LoggedSql;
 import io.ebean.xtest.BaseTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -13,7 +13,6 @@ import org.tests.model.basic.EBasicEncryptClient;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
-import java.util.List;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
@@ -102,12 +101,12 @@ public class TestEncryptClientSide extends BaseTestCase {
     List<String> sql = LoggedSql.stop();
 
     assertThat(sql).hasSize(2);
-    assertThat(sql.get(0)).contains("; -- bind(visible-name,description=****,dob=****,status=****,1)");
-    assertThat(sql.get(1)).contains("; -- bind(description=****,2," + bean.getId() + ",1)");
+    assertThat(sql.get(0)).contains("; -- bind(visible-name,description=****,dob=****,status=****,emailAddresses=****,tags=****,1)");
+    assertThat(sql.get(1)).contains("; -- bind(description=****,emailAddresses=****,2," + bean.getId() + ",1)");
 
     DB.delete(bean);
-  }  
-  
+  }
+
   @Test
   public void encryptedArrayMigration(@TempDir Path dir) throws IOException {
     DatabaseBuilder config = Database.builder();
