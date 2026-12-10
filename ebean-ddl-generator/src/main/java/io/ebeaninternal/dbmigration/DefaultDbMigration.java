@@ -563,23 +563,27 @@ public class DefaultDbMigration implements DbMigration {
   private String generateMigration(Request request, Migration dbMigration, String dropsFor) throws IOException {
     String fullVersion = fullVersion(request.nextVersion(), dropsFor);
     logInfo("generating migration:%s", fullVersion);
-    if (!request.initMigration && !writeMigrationXml(dbMigration, request.modelDir, fullVersion)) {
+    File modelFile = request.initMigration ? null : migrationXmlFile(request.modelDir, fullVersion);
+    if (modelFile != null && modelFile.exists()) {
       logError("migration already exists, not generating DDL");
       return null;
-    } else {
-      if (!platforms.isEmpty()) {
-        writeExtraPlatformDdl(fullVersion, request.currentModel, dbMigration, request.migrationDir);
-
-      } else if (databasePlatform != null) {
-        // writer needs the current model to provide table/column details for
-        // history ddl generation (triggers, history tables etc)
-        DdlOptions options = new DdlOptions(addForeignKeySkipCheck);
-        DdlWrite writer = new DdlWrite(new MConfiguration(), request.current, options);
-        PlatformDdlWriter platformWriter = createDdlWriter(databasePlatform);
-        platformWriter.processMigration(dbMigration, writer, request.migrationDir, fullVersion);
-      }
-      return fullVersion;
     }
+    // generate the DDL before writing the model xml
+    if (!platforms.isEmpty()) {
+      writeExtraPlatformDdl(fullVersion, request.currentModel, dbMigration, request.migrationDir);
+
+    } else if (databasePlatform != null) {
+      // writer needs the current model to provide table/column details for
+      // history ddl generation (triggers, history tables etc)
+      DdlOptions options = new DdlOptions(addForeignKeySkipCheck);
+      DdlWrite writer = new DdlWrite(new MConfiguration(), request.current, options);
+      PlatformDdlWriter platformWriter = createDdlWriter(databasePlatform);
+      platformWriter.processMigration(dbMigration, writer, request.migrationDir, fullVersion);
+    }
+    if (modelFile != null) {
+      writeMigrationXml(dbMigration, modelFile);
+    }
+    return fullVersion;
   }
 
   /**
@@ -670,19 +674,17 @@ public class DefaultDbMigration implements DbMigration {
     return formatterGuards;
   }
 
+  private File migrationXmlFile(File resourcePath, String fullVersion) {
+    return new File(resourcePath, fullVersion + modelSuffix);
+  }
+
   /**
    * Write the migration xml.
    */
-  private boolean writeMigrationXml(Migration dbMigration, File resourcePath, String fullVersion) {
-    String modelFile = fullVersion + modelSuffix;
-    File file = new File(resourcePath, modelFile);
-    if (file.exists()) {
-      return false;
-    }
+  private void writeMigrationXml(Migration dbMigration, File file) {
     String comment = Boolean.TRUE.equals(includeGeneratedFileComment) ? GENERATED_COMMENT : null;
     MigrationXmlWriter xmlWriter = new MigrationXmlWriter(comment);
     xmlWriter.write(dbMigration, file);
-    return true;
   }
 
   /**
