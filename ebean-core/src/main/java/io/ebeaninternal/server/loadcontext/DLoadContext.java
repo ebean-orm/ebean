@@ -422,7 +422,8 @@ public final class DLoadContext implements LoadContext {
   }
 
   DLoadManyContext manyContext(String path, BeanPropertyAssocMany<?> many) {
-    return manyMap.computeIfAbsent(path, p -> createManyContext(p, many));
+    // shared by all beans on the path, use the top-most inheritance property
+    return manyMap.computeIfAbsent(path, p -> createManyContext(p, many.inheritanceRoot()));
   }
 
   private DLoadManyContext createManyContext(String path, BeanPropertyAssocMany<?> many) {

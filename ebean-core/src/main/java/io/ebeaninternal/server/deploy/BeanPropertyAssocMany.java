@@ -722,6 +722,28 @@ public class BeanPropertyAssocMany<T> extends BeanPropertyAssoc<T> implements ST
     return descriptor.getId(parentBean);
   }
 
+  /**
+   * Return the equivalent property on the top-most descriptor in the inheritance
+   * hierarchy that declares it (or this property when inheritance is not involved).
+   */
+  public BeanPropertyAssocMany<?> inheritanceRoot() {
+    InheritInfo inheritInfo = descriptor.inheritInfo();
+    if (inheritInfo == null || inheritInfo.isRoot()) {
+      return this;
+    }
+    BeanPropertyAssocMany<?> result = this;
+    InheritInfo parent = inheritInfo.getParent();
+    while (parent != null) {
+      BeanProperty prop = parent.desc().beanProperty(name);
+      if (!(prop instanceof BeanPropertyAssocMany)) {
+        break;
+      }
+      result = (BeanPropertyAssocMany<?>) prop;
+      parent = parent.getParent();
+    }
+    return result;
+  }
+
   @Override
   public void addSelectExported(DbSqlContext ctx, String tableAlias) {
     String alias = hasJoinTable() ? "int_" : tableAlias;
