@@ -4,6 +4,7 @@ import io.ebean.DB;
 import io.ebean.Database;
 import io.ebean.DatabaseBuilder;
 import io.ebean.dbmigration.DbMigration;
+import io.ebean.test.LoggedSql;
 import io.ebean.xtest.BaseTestCase;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -84,6 +85,26 @@ public class TestEncryptClientSide extends BaseTestCase {
     assertThat(found.getTags()).isEmpty();
 
     DB.delete(found);
+  }
+
+  @Test
+  public void insertUpdate_bindLogMasksEncryptedValues() {
+    EBasicEncryptClient bean = new EBasicEncryptClient();
+    bean.setName("visible-name");
+    bean.setDescription("secret-insert");
+    bean.setDob(LocalDate.of(1990, 1, 2));
+
+    LoggedSql.start();
+    DB.save(bean);
+    bean.setDescription("secret-update");
+    DB.save(bean);
+    List<String> sql = LoggedSql.stop();
+
+    assertThat(sql).hasSize(2);
+    assertThat(sql.get(0)).contains("; -- bind(visible-name,description=****,dob=****,status=****,emailAddresses=****,tags=****,1)");
+    assertThat(sql.get(1)).contains("; -- bind(description=****,emailAddresses=****,2," + bean.getId() + ",1)");
+
+    DB.delete(bean);
   }
 
   @Test
