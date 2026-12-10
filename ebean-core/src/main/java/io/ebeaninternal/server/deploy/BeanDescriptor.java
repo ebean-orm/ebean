@@ -1351,6 +1351,13 @@ public class BeanDescriptor<T> implements BeanType<T>, STreeType, SpiBeanType {
   }
 
   /**
+   * Remove the bean cache entry for the given id (e.g. it was found to be stale).
+   */
+  public void cacheBeanRemove(Object id) {
+    cacheHelp.beanCacheRemove(cacheKey(id));
+  }
+
+  /**
    * Remove a collection of beans from the cache given the ids.
    */
   public void cacheApplyInvalidate(Collection<Object> ids) {

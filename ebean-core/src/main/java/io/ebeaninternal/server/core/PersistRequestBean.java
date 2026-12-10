@@ -295,6 +295,16 @@ public final class PersistRequestBean<T> extends PersistRequest implements BeanP
     }
   }
 
+  /**
+   * The update failed the version check so any bean cache entry for this id is
+   * potentially stale - evict it so the next find reads the current row.
+   */
+  private void evictStaleBeanCacheEntry() {
+    if (beanDescriptor.isBeanCaching()) {
+      beanDescriptor.cacheBeanRemove(beanDescriptor.getId(entityBean));
+    }
+  }
+
   private void onFailedUpdateUndoGeneratedProperties() {
     for (BeanProperty prop : beanDescriptor.propertiesGenUpdate()) {
       if (prop.isVersion() || transaction == null || transaction.isGeneratedPropertiesEnabled()) {
@@ -818,6 +828,7 @@ public final class PersistRequestBean<T> extends PersistRequest implements BeanP
       if (ConcurrencyMode.VERSION == concurrencyMode) {
         if (type == Type.UPDATE) {
           onFailedUpdateUndoGeneratedProperties();
+          evictStaleBeanCacheEntry();
         }
         throw new OptimisticLockException("Data has changed. updated row count " + rowCount, null, bean);
       } else if (rowCount == 0 && type == Type.UPDATE) {

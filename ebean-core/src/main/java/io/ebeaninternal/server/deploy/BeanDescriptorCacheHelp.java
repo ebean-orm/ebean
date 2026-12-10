@@ -19,6 +19,8 @@ import io.ebeaninternal.server.transaction.DefaultPersistenceContext;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static java.lang.System.Logger.Level.*;
 
@@ -35,6 +37,11 @@ abstract class BeanDescriptorCacheHelp<T> {
   private static final System.Logger beanLog = AppLog.getLogger("io.ebean.cache.BEAN");
   private static final System.Logger manyLog = AppLog.getLogger("io.ebean.cache.COLL");
   private static final System.Logger natLog = AppLog.getLogger("io.ebean.cache.NATKEY");
+  /**
+   * Recently committed update versions are kept for this long to reject stale puts.
+   */
+  private static final long GUARD_MAX_AGE_NANOS = TimeUnit.SECONDS.toNanos(30);
+  private static final int GUARD_PRUNE_EVERY = 1000;
 
   final BeanDescriptor<T> desc;
   private final SpiCacheManager cacheManager;
@@ -52,6 +59,12 @@ abstract class BeanDescriptorCacheHelp<T> {
   private final SpiCacheControl cacheControl;
   private final SpiCacheRegion cacheRegion;
   private final Set<ImmutableCacheInvalidator> immutableCaches = ConcurrentHashMap.newKeySet();
+  /**
+   * Versions of recently committed updates keyed by cache key. Used to reject a bean cache
+   * put of a bean that was read before a commit but is being put after it (stale read).
+   */
+  private final ConcurrentHashMap<String, VersionGuard> recentUpdates = new ConcurrentHashMap<>();
+  private final AtomicInteger recentUpdateCount = new AtomicInteger();
   /**
    * Set to true if all persist changes need to notify the cache.
    */
@@ -518,6 +531,9 @@ abstract class BeanDescriptorCacheHelp<T> {
     for (EntityBean bean : beans) {
       CachedBeanData beanData = beanExtractData(desc, bean);
       String key = desc.cacheKeyForBean(bean);
+      if (isStalePut(key, beanData)) {
+        continue;
+      }
       map.put(key, beanData);
       if (naturalKey != null) {
         Object naturalKey = calculateNaturalKey(beanData);
@@ -525,6 +541,9 @@ abstract class BeanDescriptorCacheHelp<T> {
           natKeys.put(naturalKey, key);
         }
       }
+    }
+    if (map.isEmpty()) {
+      return;
     }
     if (beanLog.isLoggable(DEBUG)) {
       beanLog.log(DEBUG, "   MPUT {0}({1})", cacheName, map.keySet());
@@ -545,6 +564,9 @@ abstract class BeanDescriptorCacheHelp<T> {
   void beanCachePutDirect(EntityBean bean) {
     CachedBeanData beanData = beanExtractData(desc, bean);
     String key = desc.cacheKeyForBean(bean);
+    if (isStalePut(key, beanData)) {
+      return;
+    }
     if (beanLog.isLoggable(DEBUG)) {
       beanLog.log(DEBUG, "   PUT {0}({1}) data:{2}", cacheName, key, beanData);
     }
@@ -557,6 +579,53 @@ abstract class BeanDescriptorCacheHelp<T> {
         }
         naturalKeyCache().put(naturalKey, key);
       }
+    }
+  }
+
+  /**
+   * Return true if the bean data is older than a recently committed update for the same key.
+   * <p>
+   * This happens when a bean was read from the database before a transaction updating it
+   * committed but is being put into the cache after that commit. Putting it would cache the
+   * old row (and any update made from that cached bean fails with OptimisticLockException).
+   * Only detectable when the bean type has a version property.
+   */
+  private boolean isStalePut(String key, CachedBeanData beanData) {
+    if (recentUpdates.isEmpty()) {
+      return false;
+    }
+    final long version = beanData.getVersion();
+    if (version == 0) {
+      return false;
+    }
+    final VersionGuard guard = recentUpdates.get(key);
+    if (guard != null && guard.version > version) {
+      if (beanLog.isLoggable(DEBUG)) {
+        beanLog.log(DEBUG, "   SKIP PUT {0}({1}) - stale version:{2} committed:{3}", cacheName, key, version, guard.version);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Remember the version of a committed update so that stale puts for the key can be rejected.
+   */
+  private void recordUpdate(String key, long version) {
+    recentUpdates.put(key, new VersionGuard(version, System.nanoTime()));
+    if (recentUpdateCount.incrementAndGet() % GUARD_PRUNE_EVERY == 0) {
+      final long expiredBefore = System.nanoTime() - GUARD_MAX_AGE_NANOS;
+      recentUpdates.values().removeIf(entry -> entry.nanoTime - expiredBefore < 0);
+    }
+  }
+
+  private static final class VersionGuard {
+    final long version;
+    final long nanoTime;
+
+    VersionGuard(long version, long nanoTime) {
+      this.version = version;
+      this.nanoTime = nanoTime;
     }
   }
 
@@ -696,6 +765,15 @@ abstract class BeanDescriptorCacheHelp<T> {
   /**
    * Remove a bean from the cache given its Id.
    */
+  void beanCacheRemove(String key) {
+    if (hasBeanCache()) {
+      if (beanLog.isLoggable(DEBUG)) {
+        beanLog.log(DEBUG, "   REMOVE {0}({1})", cacheName, key);
+      }
+      beanCache().remove(key);
+    }
+  }
+
   void beanCacheApplyInvalidate(Collection<String> keys) {
     if (hasBeanCache()) {
       if (beanLog.isLoggable(DEBUG)) {
@@ -940,6 +1018,9 @@ abstract class BeanDescriptorCacheHelp<T> {
    * Apply changes to the bean cache entry.
    */
   void cacheBeanUpdate(String key, Map<String, Object> changes, boolean updateNaturalKey, long version) {
+    if (version > 0) {
+      recordUpdate(key, version);
+    }
     ServerCache cache = beanCache();
     CachedBeanData existingData = (CachedBeanData) cache.get(key);
     if (existingData != null) {
