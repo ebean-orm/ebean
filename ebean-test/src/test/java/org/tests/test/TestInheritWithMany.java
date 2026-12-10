@@ -14,6 +14,7 @@ import org.tests.model.inheritmany.IMRootTwo;
 
 import java.util.List;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 
@@ -56,6 +57,50 @@ public class TestInheritWithMany extends BaseTestCase {
       }
     }
 
+  }
+
+  /**
+   * Parents of mixed subtypes share one lazy load buffer for the path "owner.related".
+   * With batch size 10 both parents are in the same batch; with batch size 1 the second
+   * parent is loaded via a buffer whose property came from the first parent's subtype.
+   */
+  @Test
+  void lazyLoadMany_whenParentsAreMixedSubtypes_sameBatch() {
+    lazyLoadManyMixedSubtypes(10);
+  }
+
+  @Test
+  void lazyLoadMany_whenParentsAreMixedSubtypes_separateBatches() {
+    lazyLoadManyMixedSubtypes(1);
+  }
+
+  private void lazyLoadManyMixedSubtypes(int batchSize) {
+    IMRootOne one = new IMRootOne();
+    one.setName("mixed one");
+    DB.save(one);
+    add(one, "one-a");
+    add(one, "one-b");
+
+    IMRootTwo two = new IMRootTwo();
+    two.setTitle("mixed two");
+    DB.save(two);
+    add(two, "two-a");
+    add(two, "two-b");
+
+    List<IMRelated> related = DB.find(IMRelated.class)
+      .fetch("owner")
+      .setLazyLoadBatchSize(batchSize)
+      .where().in("owner.id", one.getId(), two.getId())
+      .orderBy("id")
+      .findList();
+
+    assertThat(related).hasSize(4);
+    assertThat(related.get(0).getOwner()).isInstanceOf(IMRootOne.class);
+    assertThat(related.get(0).getOwner().getRelated())
+      .extracting(IMRelated::getName).containsExactlyInAnyOrder("one-a", "one-b");
+    assertThat(related.get(2).getOwner()).isInstanceOf(IMRootTwo.class);
+    assertThat(related.get(2).getOwner().getRelated())
+      .extracting(IMRelated::getName).containsExactlyInAnyOrder("two-a", "two-b");
   }
 
   private void add(IMRoot owner, String string) {
