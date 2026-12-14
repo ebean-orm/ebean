@@ -978,6 +978,30 @@ public class QCustomerTest {
   }
 
   @Test
+  void correlatedExistsReturnsOnlyMatchingCustomer() {
+    try (var txn = DB.beginTransaction()) {
+      var matching = new Customer();
+      matching.save();
+      var other = new Customer();
+      other.save();
+
+      // var outer = QCustomer.alias(); // Property reference for the typed expression below.
+      List<Long> ids = new QCustomer()
+        .alias("cust")
+        .id.in(matching.getId(), other.getId())
+        .exists(new QCustomer()
+          .alias("sub")
+          .id.eq(matching.getId())
+          // .id.eq(outer.id) // #3916: both IDs resolve to the inner customer.
+          .raw("sub.id = cust.id")
+          .query())
+        .findIds();
+
+      assertThat(ids).containsExactly(matching.getId());
+    }
+  }
+
+  @Test
   void checkingPropertyTypesToEQOperator() {
 
     QCustomer c = QCustomer.alias();
