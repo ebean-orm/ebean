@@ -998,6 +998,14 @@ public class QCustomerTest {
         .findIds();
 
       assertThat(ids).containsExactly(matching.getId());
+
+      List<Long> rawSqlIds = new QCustomer()
+        .alias("cust")
+        .id.in(matching.getId(), other.getId())
+        .exists("select 1 from be_customer sub where sub.id = ? and sub.id = cust.id", matching.getId())
+        .findIds();
+
+      assertThat(rawSqlIds).containsExactly(matching.getId());
     }
   }
 
