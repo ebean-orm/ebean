@@ -587,6 +587,30 @@ class QOrderTest {
   }
 
   @Test
+  void correlatedNotExistsUsesOuterForeignKey() {
+    try (var txn = DB.beginTransaction()) {
+      var anotherCustomer = new Customer();
+      anotherCustomer.save();
+      var anotherOrder = new Order();
+      anotherOrder.setCustomer(anotherCustomer);
+      anotherOrder.save();
+
+      var contact = new Contact();
+      contact.setCustomer(customer);
+      contact.save();
+
+      var outer = new QOrder().alias("ord");
+      List<Long> ids = outer.id.in(order.getId(), anotherOrder.getId())
+        .notExists(new QContact().alias("ct")
+          .id.eq(contact.getId())
+          .customer.id.eq(outer.customer.id)
+          .query())
+        .findIds();
+      assertThat(ids).containsExactly(anotherOrder.getId());
+    }
+  }
+
+  @Test
   void subQueryExists() {
     Query<OrderDetail> subQuery = new QOrderDetail()
       .alias("od")

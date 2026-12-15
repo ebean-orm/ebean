@@ -258,6 +258,10 @@ public final class CQuery<T> implements DbReadContext, CancelableQuery, SpiProfi
     return predicates;
   }
 
+  public String correlatedAlias() {
+    return request.correlatedAlias();
+  }
+
   SpiOrmQueryRequest<?> request() {
     return request;
   }

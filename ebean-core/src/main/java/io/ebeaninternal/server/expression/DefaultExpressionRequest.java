@@ -142,6 +142,11 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
   }
 
   @Override
+  public void parseSubQuery(String expression, String innerAlias, String outerAlias) {
+    sql.append(deployParser == null ? expression : deployParser.parse(expression, innerAlias + '.', outerAlias + '.'));
+  }
+
+  @Override
   public void addBindEncryptKey(Object bindValue) {
     bindValues.add(bindValue);
     bindLog("****");

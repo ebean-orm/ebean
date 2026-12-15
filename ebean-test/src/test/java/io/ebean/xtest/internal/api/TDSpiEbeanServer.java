@@ -10,6 +10,7 @@ import io.ebean.bean.CallOrigin;
 import io.ebean.cache.ServerCacheManager;
 import io.ebean.DatabaseBuilder;
 import io.ebean.config.dbplatform.DatabasePlatform;
+import io.ebean.event.BeanQueryRequest;
 import io.ebean.event.readaudit.ReadAuditLogger;
 import io.ebean.event.readaudit.ReadAuditPrepare;
 import io.ebean.meta.MetaInfoManager;
@@ -221,7 +222,7 @@ public class TDSpiEbeanServer extends TDSpiServer implements SpiEbeanServer {
   }
 
   @Override
-  public <T> CQuery<T> compileQuery(Type type, SpiQuery<T> query, Transaction t) {
+  public <T> CQuery<T> compileQuery(Type type, SpiQuery<T> query, BeanQueryRequest<?> enclosing) {
     return null;
   }
 
