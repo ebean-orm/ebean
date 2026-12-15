@@ -68,6 +68,11 @@ public class TDSpiExpressionRequest implements SpiExpressionRequest {
   }
 
   @Override
+  public void parseSubQuery(String expression, String innerAlias, String outerAlias) {
+    sql.append(expression);
+  }
+
+  @Override
   public void addBindEncryptKey(Object encryptKey) {
 
   }

@@ -27,6 +27,7 @@ import java.util.stream.Stream;
 
 import static io.ebean.StdOperators.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.example.domain.query.QAddress.Alias.country;
 import static org.example.domain.query.QAddress.Alias.line1;
 import static org.example.domain.query.QContact.Alias.firstName;
@@ -975,6 +976,47 @@ public class QCustomerTest {
         .exists();
 
     assertThat(customerExists).isFalse();
+  }
+
+  @Test
+  void correlatedExistsWithOuterQueryProperty() {
+    try (var txn = DB.beginTransaction()) {
+      var first = new Customer();
+      first.save();
+      var second = new Customer();
+      second.save();
+      for (var matching : List.of(first, second)) {
+        // The SQL alias is also a valid association path on Customer.
+        var outer = new QCustomer().alias("billingAddress");
+        var sub = new QCustomer().alias("sub")
+          .id.eq(matching.getId())
+          .id.eq(outer.id);
+        List<Long> ids = outer.id.in(first.getId(), second.getId()).exists(sub.query()).findIds();
+        assertThat(ids).containsExactly(matching.getId());
+      }
+    }
+  }
+
+  @Test
+  void correlatedExistsRejectsInvalidScope() {
+    var outer = new QCustomer().alias("cust");
+    var wrongParent = new QCustomer().alias("other");
+    var sub = new QCustomer().alias("sub").id.eq(outer.id);
+    assertThatThrownBy(() -> wrongParent.exists(sub.query()).findIds())
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("Expected enclosing EXISTS query");
+
+    var colliding = new QCustomer().alias("CUST").id.eq(outer.id);
+    assertThatThrownBy(() -> outer.copy().exists(colliding.query()).findIds())
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("distinct explicit");
+
+    var joined = new QCustomer().alias("sub").name.eq(outer.billingAddress.city);
+    assertThatThrownBy(() -> outer.copy().exists(joined.query()).findIds())
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("billingAddress.city");
+
+    var joinAlias = new QCustomer().alias("t1");
+    var withJoin = new QCustomer().alias("sub").billingAddress.city.eq(joinAlias.name);
+    assertThatThrownBy(() -> joinAlias.exists(withJoin.query()).findIds())
+      .isInstanceOf(IllegalArgumentException.class).hasMessageContaining("conflicts with a subquery join alias");
   }
 
   @Test

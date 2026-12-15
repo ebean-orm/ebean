@@ -34,6 +34,8 @@ public final class OrmQueryRequest<T> extends BeanRequest implements SpiOrmQuery
   private final BeanDescriptor<T> beanDescriptor;
   private final OrmQueryEngine queryEngine;
   private final SpiQuery<T> query;
+  private SpiQuery<?> enclosingQuery;
+  private String correlatedAlias;
   private final BeanFindController finder;
   private LoadContext loadContext;
   private PersistenceContext persistenceContext;
@@ -55,6 +57,20 @@ public final class OrmQueryRequest<T> extends BeanRequest implements SpiOrmQuery
 
   public PersistenceException translate(String bindLog, String sql, SQLException e) {
     return queryEngine.translate(this, bindLog, sql, e);
+  }
+
+  void setEnclosingQuery(SpiQuery<?> enclosingQuery) {
+    this.enclosingQuery = enclosingQuery;
+  }
+
+  /** Register a typed correlation and return the query whose root it must reference. */
+  public SpiQuery<?> correlateTo(String alias) {
+    correlatedAlias = alias;
+    return enclosingQuery;
+  }
+
+  public String correlatedAlias() {
+    return correlatedAlias;
   }
 
   @Override

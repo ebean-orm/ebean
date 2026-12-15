@@ -14,6 +14,7 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
   private final SpiQuery<?> subQuery;
   private List<Object> bindParams;
   private String sql;
+  private String correlatedAlias;
 
   ExistsQueryExpression(SpiQuery<?> subQuery, boolean not) {
     this.subQuery = subQuery;
@@ -64,6 +65,7 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
     CQuery<?> subQuery = compileSubQuery(request);
     this.bindParams = subQuery.predicates().whereExprBindValues();
     this.sql = subQuery.generatedSql().replace('\n', ' ');
+    this.correlatedAlias = subQuery.correlatedAlias();
   }
 
   @Override
@@ -76,12 +78,15 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
    */
   CQuery<?> compileSubQuery(BeanQueryRequest<?> queryRequest) {
     SpiEbeanServer ebeanServer = (SpiEbeanServer) queryRequest.database();
-    return ebeanServer.compileQuery(Type.SQ_EXISTS, subQuery, queryRequest.transaction());
+    return ebeanServer.compileQuery(Type.SQ_EXISTS, subQuery, queryRequest);
   }
 
   @Override
   public void queryPlanHash(StringBuilder builder) {
     builder.append("ExistsQuery[").append(" not:").append(not);
+    if (correlatedAlias != null) {
+      builder.append(" outer:").append(correlatedAlias);
+    }
     builder.append(" sql:").append(sql).append(" ?:").append(bindParams.size()).append(']');
   }
 
@@ -95,7 +100,13 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
     if (not) {
       request.append("not ");
     }
-    request.append("exists (").parse(sql).append(')');
+    request.append("exists (");
+    if (correlatedAlias == null) {
+      request.parse(sql);
+    } else {
+      request.parseSubQuery(sql, subQuery.alias(), correlatedAlias);
+    }
+    request.append(')');
   }
 
   @Override
