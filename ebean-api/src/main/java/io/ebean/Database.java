@@ -193,8 +193,9 @@ public interface Database {
   BeanState beanState(Object bean);
 
   /**
-   * Return the value of the Id property for a given bean.
+   * Return the value of the Id property for a given bean, or null if it has no Id value.
    */
+  @Nullable
   Object beanId(Object bean);
 
   /**
@@ -214,7 +215,7 @@ public interface Database {
    * When null is passed in for b, then the 'OldValues' of a is used for the
    * difference comparison.
    */
-  Map<String, ValuePair> diff(Object newBean, Object oldBean);
+  Map<String, ValuePair> diff(@Nullable Object newBean, @Nullable Object oldBean);
 
   /**
    * Create a new instance of T that is an EntityBean.
@@ -371,6 +372,7 @@ public interface Database {
    * not need to use this method generally. It is made available for more
    * complex cases where it is useful to get an ID prior to some processing.
    */
+  @Nullable
   Object nextId(Class<?> beanType);
 
   /**
@@ -658,6 +660,7 @@ public interface Database {
   /**
    * Returns the current transaction or null if there is no current transaction in scope.
    */
+  @Nullable
   Transaction currentTransaction();
 
   /**
@@ -667,7 +670,9 @@ public interface Database {
    * transaction commits or batch size is reached. This manually flushes the JDBC batch
    * buffer.
    * <p>
-   * This is the same as <code>currentTransaction().flush()</code>.
+   * This requires an active transaction.
+   *
+   * @throws NullPointerException if there is no active transaction
    */
   void flush();
 
@@ -1021,7 +1026,7 @@ public interface Database {
    * @param transaction the transaction to use (can be null)
    */
   @Nullable
-  <T> T find(Class<T> beanType, Object id, Transaction transaction);
+  <T> T find(Class<T> beanType, Object id, @Nullable Transaction transaction);
 
   /**
    * Insert or update a bean with an explicit transaction.
@@ -1085,14 +1090,14 @@ public interface Database {
   /**
    * Same as {@link #checkUniqueness(Object)}. but with given transaction.
    */
-  default Set<Property> checkUniqueness(Object bean, Transaction transaction) {
+  default Set<Property> checkUniqueness(Object bean, @Nullable Transaction transaction) {
     return checkUniqueness(bean, transaction, false, true);
   }
 
   /**
    * Same as {@link #checkUniqueness(Object)}. but with given transaction and extended search options.
    */
-  Set<Property> checkUniqueness(Object bean, Transaction transaction, boolean useQueryCache, boolean skipClean);
+  Set<Property> checkUniqueness(Object bean, @Nullable Transaction transaction, boolean useQueryCache, boolean skipClean);
 
   /**
    * Marks the entity bean as dirty.
@@ -1403,7 +1408,7 @@ public interface Database {
    * @param transaction the transaction the publish process should use (can be null)
    */
   @Nullable
-  <T> T publish(Class<T> beanType, Object id, Transaction transaction);
+  <T> T publish(Class<T> beanType, Object id, @Nullable Transaction transaction);
 
   /**
    * Publish a single bean given its type and id returning the resulting live bean.
@@ -1427,7 +1432,7 @@ public interface Database {
    * @param query       the query used to select the draft beans to publish
    * @param transaction the transaction the publish process should use (can be null)
    */
-  <T> List<T> publish(Query<T> query, Transaction transaction);
+  <T> List<T> publish(Query<T> query, @Nullable Transaction transaction);
 
   /**
    * Publish the beans that match the query returning the resulting published beans.
@@ -1452,7 +1457,7 @@ public interface Database {
    * @param transaction the transaction the restore process should use (can be null)
    */
   @Nullable
-  <T> T draftRestore(Class<T> beanType, Object id, Transaction transaction);
+  <T> T draftRestore(Class<T> beanType, Object id, @Nullable Transaction transaction);
 
   /**
    * Restore the draft bean back to the live state.
@@ -1477,7 +1482,7 @@ public interface Database {
    * @param query       the query used to select the draft beans to restore
    * @param transaction the transaction the restore process should use (can be null)
    */
-  <T> List<T> draftRestore(Query<T> query, Transaction transaction);
+  <T> List<T> draftRestore(Query<T> query, @Nullable Transaction transaction);
 
   /**
    * Restore the draft beans matching the query back to the live state.

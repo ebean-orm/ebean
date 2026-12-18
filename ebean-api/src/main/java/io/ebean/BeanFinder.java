@@ -55,8 +55,9 @@ public abstract class BeanFinder<I,T> {
   }
 
   /**
-   * Return the current transaction.
+   * Return the current transaction, or null if there is no current transaction in scope.
    */
+  @Nullable
   public Transaction currentTransaction() {
     return db().currentTransaction();
   }
@@ -73,9 +74,11 @@ public abstract class BeanFinder<I,T> {
    * <p>
    * This is equivalent to {@link DB#byName(String)}
    *
-   * @param name The name of the Database. If this is null then the default Database is returned.
+   * @param name The database name, or null or empty for the default database.
+   * @return the database, or null if the default was requested and is unavailable
    */
-  public Database db(String name) {
+  @Nullable
+  public Database db(@Nullable String name) {
     return DB.byName(name);
   }
 

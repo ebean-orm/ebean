@@ -25,7 +25,7 @@ final class KotlinLangAdapter {
     if (dbName == null) {
       writer.append("  constructor() : super(%s::class.java)", fullName).eol().eol();
     } else {
-      writer.append("  constructor() : super(%s::class.java, io.ebean.DB.byName(\"%s\"))", fullName, dbName).eol().eol();
+      writer.append("  constructor() : super(%s::class.java, requireNotNull(io.ebean.DB.byName(\"%s\")))", fullName, dbName).eol().eol();
     }
 
     writer.append("  /**  Construct with a given Database. */").eol();

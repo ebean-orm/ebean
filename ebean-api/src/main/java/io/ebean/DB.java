@@ -12,6 +12,7 @@ import jakarta.persistence.PersistenceException;
 import java.util.Collection;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.Callable;
 
@@ -83,11 +84,13 @@ public final class DB {
   }
 
   /**
-   * Return the database for the given name.
+   * Return the database for the given name. For a null or empty name, return the default
+   * database, or null if no default database is registered.
    *
    * @param name The name of the database
    */
-  public static Database byName(String name) {
+  @Nullable
+  public static Database byName(@Nullable String name) {
     return context.get(name);
   }
 
@@ -128,13 +131,13 @@ public final class DB {
   /**
    * Return the next identity value for a given bean type.
    * <p>
-   * This will only work when a IdGenerator is on this bean type such as a DB
-   * sequence or UUID.
+   * Returns null if the bean type has no IdGenerator, such as a DB sequence or UUID generator.
    * <p>
    * For DB's supporting getGeneratedKeys and sequences such as Oracle10 you do
    * not need to use this method generally. It is made available for more
    * complex cases where it is useful to get an ID prior to some processing.
    */
+  @Nullable
   public static Object nextId(Class<?> beanType) {
     return getDefault().nextId(beanType);
   }
@@ -232,6 +235,7 @@ public final class DB {
   /**
    * Returns the current transaction or null if there is no current transaction in scope.
    */
+  @Nullable
   public static Transaction currentTransaction() {
     return getDefault().currentTransaction();
   }
@@ -249,9 +253,11 @@ public final class DB {
    * <li>Transaction commit occurs</li>
    * <li>A getter method is called on a batched bean</li>
    * </ul>
+   *
+   * @throws NullPointerException if there is no active transaction
    */
   public static void flush() {
-    currentTransaction().flush();
+    Objects.requireNonNull(currentTransaction(), "No active transaction").flush();
   }
 
   /**
@@ -268,9 +274,11 @@ public final class DB {
 
   /**
    * Mark the current transaction as rollback only.
+   *
+   * @throws NullPointerException if there is no active transaction
    */
   public static void setRollbackOnly() {
-    getDefault().currentTransaction().setRollbackOnly();
+    Objects.requireNonNull(currentTransaction(), "No active transaction").setRollbackOnly();
   }
 
   /**
@@ -279,7 +287,7 @@ public final class DB {
    * When null is passed in for b, then the 'OldValues' of a is used for the
    * difference comparison.
    */
-  public static Map<String, ValuePair> diff(Object a, Object b) {
+  public static Map<String, ValuePair> diff(@Nullable Object a, @Nullable Object b) {
     return getDefault().diff(a, b);
   }
 
@@ -462,7 +470,7 @@ public final class DB {
    * properties are unchanged, use {@link Database#checkUniqueness(Object, Transaction, boolean, boolean)}
    * via {@link #getDefault()} instead.
    */
-  public static Set<Property> checkUniqueness(Object bean, Transaction transaction) {
+  public static Set<Property> checkUniqueness(Object bean, @Nullable Transaction transaction) {
     return getDefault().checkUniqueness(bean, transaction);
   }
 
@@ -1045,8 +1053,9 @@ public final class DB {
   }
 
   /**
-   * Return the value of the Id property for a given bean.
+   * Return the value of the Id property for a given bean, or null if it has no Id value.
    */
+  @Nullable
   public static Object beanId(Object bean) {
     return getDefault().beanId(bean);
   }

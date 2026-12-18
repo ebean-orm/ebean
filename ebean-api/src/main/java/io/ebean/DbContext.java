@@ -4,6 +4,7 @@ import io.ebean.config.BeanNotEnhancedException;
 import io.ebean.datasource.DataSourceConfigurationException;
 
 import jakarta.persistence.PersistenceException;
+import org.jspecify.annotations.Nullable;
 
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -27,7 +28,7 @@ final class DbContext {
   private final HashMap<String, Database> syncMap = new HashMap<>();
   private final ReentrantLock lock = new ReentrantLock();
 
-  private Database defaultDatabase;
+  private @Nullable Database defaultDatabase;
 
   private DbContext() {
     try {
@@ -67,13 +68,14 @@ final class DbContext {
    * Return the default database.
    */
   Database getDefault() {
-    if (defaultDatabase == null) {
+    Database database = defaultDatabase;
+    if (database == null) {
       String msg = "The default Database has not been defined?"
         + " This is normally set via the ebean.datasource.default property."
         + " Otherwise it should be registered programmatically via registerServer()";
       throw new PersistenceException(msg);
     }
-    return defaultDatabase;
+    return database;
   }
 
   boolean contains(String name) {
@@ -83,7 +85,8 @@ final class DbContext {
   /**
    * Return the database by name.
    */
-  Database get(String name) {
+  @Nullable
+  Database get(@Nullable String name) {
     if (name == null || name.isEmpty()) {
       return defaultDatabase;
     }
