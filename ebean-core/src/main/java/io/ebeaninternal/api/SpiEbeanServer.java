@@ -5,6 +5,7 @@ import org.jspecify.annotations.Nullable;
 import io.ebean.*;
 import io.ebean.bean.BeanCollectionLoader;
 import io.ebean.bean.CallOrigin;
+import io.ebean.event.BeanQueryRequest;
 import io.ebean.event.readaudit.ReadAuditLogger;
 import io.ebean.event.readaudit.ReadAuditPrepare;
 import io.ebean.meta.MetricVisitor;
@@ -165,7 +166,7 @@ public interface SpiEbeanServer extends SpiServer, BeanCollectionLoader {
   /**
    * Compile a query.
    */
-  <T> CQuery<T> compileQuery(Type type, SpiQuery<T> query, Transaction transaction);
+  <T> CQuery<T> compileQuery(Type type, SpiQuery<T> query, BeanQueryRequest<?> enclosing);
 
   /**
    * Execute the findId's query but without copying the query.

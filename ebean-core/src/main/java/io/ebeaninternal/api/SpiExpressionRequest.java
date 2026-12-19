@@ -52,6 +52,9 @@ public interface SpiExpressionRequest extends SpiExpressionBind, DbExpressionReq
    */
   SpiExpressionRequest parse(String expression);
 
+  /** Parse remaining logical paths without reinterpreting explicitly qualified SQL columns. */
+  void parseSubQuery(String sql, String innerAlias, String outerAlias);
+
   /**
    * Return the accumulated expression sql for all expressions in this request.
    */

@@ -70,6 +70,10 @@ public abstract class DeployParser {
   }
 
   public String parse(String expression) {
+    return parse(expression, null, null);
+  }
+
+  public String parse(String expression, String innerPrefix, String outerPrefix) {
     if (expression == null) {
       return null;
     }
@@ -78,7 +82,7 @@ public abstract class DeployParser {
     this.sourceLength = expression.length();
     this.sb = new StringBuilder(expression.length() + 20);
     while (nextWord()) {
-      if (skipWordConvert()) {
+      if (skipWordConvert() || (innerPrefix != null && (word.startsWith(innerPrefix) || word.startsWith(outerPrefix)))) {
         sb.append(word);
         priorWord = word;
       } else {

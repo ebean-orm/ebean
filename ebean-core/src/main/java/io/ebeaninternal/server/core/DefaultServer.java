@@ -11,6 +11,7 @@ import io.ebean.cache.ServerCacheManager;
 import io.ebean.config.*;
 import io.ebean.config.dbplatform.DatabasePlatform;
 import io.ebean.event.BeanPersistController;
+import io.ebean.event.BeanQueryRequest;
 import io.ebean.event.ShutdownManager;
 import io.ebean.event.readaudit.ReadAuditLogger;
 import io.ebean.event.readaudit.ReadAuditPrepare;
@@ -444,10 +445,13 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
    * Compile a query. Only valid for ORM queries.
    */
   @Override
-  public <T> CQuery<T> compileQuery(Type type, SpiQuery<T> query, Transaction transaction) {
-    query.usingTransaction(transaction);
-    SpiOrmQueryRequest<T> qr = createQueryRequest(type, query);
-    OrmQueryRequest<T> orm = (OrmQueryRequest<T>) qr;
+  public <T> CQuery<T> compileQuery(Type type, SpiQuery<T> query, BeanQueryRequest<?> enclosing) {
+    query.usingTransaction(enclosing.transaction());
+    OrmQueryRequest<T> orm = (OrmQueryRequest<T>) buildQueryRequest(type, query);
+    if (type == Type.SQ_EXISTS) {
+      orm.setEnclosingQuery((SpiQuery<?>) enclosing.query());
+    }
+    orm.prepareQuery();
     return cqueryEngine.buildQuery(orm);
   }
 

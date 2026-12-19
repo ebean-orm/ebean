@@ -5,6 +5,7 @@ import io.ebeaninternal.api.SpiQuery;
 
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
@@ -104,6 +105,13 @@ final class SqlTreeAlias {
     String alias = nextTableAlias();
     aliasMap.put(prefix, alias);
     return alias;
+  }
+
+  void checkJoinAlias(String outerAlias) {
+    String alias = outerAlias.toLowerCase(Locale.ROOT);
+    if (aliasMap.containsValue(alias) || manyWhereAliasMap.containsValue(alias)) {
+      throw new IllegalArgumentException("Outer alias " + outerAlias + " conflicts with a subquery join alias");
+    }
   }
 
   private void calcAliasManyWhere(String prefix) {

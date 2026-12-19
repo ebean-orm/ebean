@@ -104,6 +104,9 @@ public final class SqlTreeBuilder {
     this.platformDistinctNoLobs = builder.isPlatformDistinctNoLobs();
     this.common = new SqlTreeCommon(temporalMode, disableLazyLoad, unmodifiable, includeJoin);
     this.rootNode = buildRootNode(desc);
+    if (request.correlatedAlias() != null) {
+      alias.checkJoinAlias(request.correlatedAlias());
+    }
     String fromForUpdate = builder.fromForUpdate(query);
     CQueryHistorySupport historySupport = builder.historySupport(query);
     CQueryDraftSupport draftSupport = builder.draftSupport(query);

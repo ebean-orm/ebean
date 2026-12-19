@@ -2,6 +2,8 @@ package io.ebean.typequery;
 
 import org.jspecify.annotations.Nullable;
 import io.ebean.Query;
+import io.ebeaninternal.api.SpiQuery;
+import io.ebeaninternal.server.expression.CorrelatedEqExpression;
 
 import java.util.Collection;
 
@@ -85,11 +87,25 @@ public abstract class PBaseValueEqual<R, T> extends TQPropertyBase<R, T> {
 
   /**
    * Is equal to another property.
+   * In an EXISTS or NOT EXISTS subquery, use a property of the actual enclosing
+   * query bean (not its static alias) to correlate a root column or foreign key.
+   * Set distinct SQL aliases on both queries before comparing their properties.
    *
    * @param other the other property to compare
    * @return the root query bean instance
    */
   public final R eq(Query.Property<T> other) {
+    if (other instanceof TQProperty<?, ?>) {
+      TQProperty<?, ?> property = (TQProperty<?, ?>) other;
+      if (property._root != _root && property._root instanceof QueryBean<?, ?>) {
+        var owner = ((QueryBean<?, ?>) property._root).query();
+        String alias = owner instanceof SpiQuery<?> ? ((SpiQuery<?>) owner).alias() : null;
+        if (alias != null) {
+          expr().add(new CorrelatedEqExpression(_name, owner.getBeanType(), alias, property._name));
+          return _root;
+        }
+      }
+    }
     expr().raw(_name + " = " + other.toString());
     return _root;
   }
