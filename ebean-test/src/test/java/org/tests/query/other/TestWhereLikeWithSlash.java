@@ -75,4 +75,17 @@ public class TestWhereLikeWithSlash extends BaseTestCase {
     // Still good on Postgres which was the original issue
     assertEquals(1, list1.size());
   }
+
+  @Test
+  public void testWithUnderscoreAndPercent() {
+
+    DB.save(new EBasic("wild_card 50%"));
+    DB.save(new EBasic("wildXcard 500"));
+
+    assertEquals(1, DB.find(EBasic.class).where().startsWith("name", "wild_card").findCount());
+    assertEquals(1, DB.find(EBasic.class).where().contains("name", "d_c").findCount());
+    assertEquals(1, DB.find(EBasic.class).where().startsWith("name", "wild").endsWith("name", "50%").findCount());
+    assertEquals(1, DB.find(EBasic.class).where().startsWith("name", "wild").contains("name", "50%").findCount());
+    assertEquals(1, DB.find(EBasic.class).where().istartsWith("name", "WILD_").findCount());
+  }
 }
