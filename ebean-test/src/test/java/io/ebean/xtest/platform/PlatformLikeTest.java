@@ -60,7 +60,7 @@ class PlatformLikeTest {
 
   @Test
   void escapeLike_noEscape() {
-    for (DatabasePlatform platform : List.of(sqlite, sqlServer17)) {
+    for (DatabasePlatform platform : List.of(sqlServer17)) {
       assertThat(platform.likeClause(false)).isEqualTo("like ?");
     }
   }
@@ -68,9 +68,17 @@ class PlatformLikeTest {
 
   @Test
   void ansi_escapeLike() {
-    for (DatabasePlatform platform : List.of(sqlAnywhere, oracle, oracle11, oracle12, hana, db2Luw)) {
+    for (DatabasePlatform platform : List.of(sqlite, sqlAnywhere, oracle, oracle11, oracle12, hana, db2Luw)) {
       assertThat(platform.likeClause(false)).isEqualTo("like ? escape'|'");
     }
+  }
+
+  @Test
+  void escapeLikeString() {
+    for (DatabasePlatform platform : List.of(h2, pg, mysql, maria, sqlite, sqlAnywhere, oracle, hana, db2Luw)) {
+      assertThat(platform.escapeLikeString("a_b%c|d")).isEqualTo("a|_b|%c||d");
+    }
+    assertThat(sqlServer17.escapeLikeString("a_b%c[d")).isEqualTo("a[_]b[%]c[[]d");
   }
 
 }

@@ -21,7 +21,6 @@ public class SQLitePlatform extends DatabasePlatform {
     this.truncateTable = "delete from %s";
     this.booleanDbType = Types.INTEGER;
     this.likeClauseRaw = "like ?";
-    this.likeClauseEscaped = "like ?";
     this.dbDefaultValue.setFalse("0");
     this.dbDefaultValue.setTrue("1");
     this.dbDefaultValue.setNow("CURRENT_TIMESTAMP");
@@ -31,11 +30,6 @@ public class SQLitePlatform extends DatabasePlatform {
     dbTypeMap.put(DbType.BOOLEAN, new DbPlatformType("int"));
     dbTypeMap.put(DbType.BIGINT, new DbPlatformType("integer"));
     dbTypeMap.put(DbType.SMALLINT, new DbPlatformType("integer"));
-  }
-
-  @Override
-  protected void escapeLikeCharacter(char ch, StringBuilder sb) {
-    sb.append(ch);
   }
 
 }
