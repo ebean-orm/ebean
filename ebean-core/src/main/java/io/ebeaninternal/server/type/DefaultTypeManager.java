@@ -284,6 +284,10 @@ public final class DefaultTypeManager implements TypeManager {
     if (isEnumType(valueType)) {
       return arrayTypeSetFactory.typeForEnum(enumType(asEnumClass(valueType), null), nullable);
     }
+    ScalarType<?> custom = customArrayElementType(valueType);
+    if (custom != null) {
+      return arrayTypeSetFactory.typeForScalar(custom, nullable);
+    }
     return arrayTypeSetFactory.typeFor(valueType, nullable);
   }
 
@@ -291,7 +295,19 @@ public final class DefaultTypeManager implements TypeManager {
     if (isEnumType(valueType)) {
       return arrayTypeListFactory.typeForEnum(enumType(asEnumClass(valueType), null), nullable);
     }
+    ScalarType<?> custom = customArrayElementType(valueType);
+    if (custom != null) {
+      return arrayTypeListFactory.typeForScalar(custom, nullable);
+    }
     return arrayTypeListFactory.typeFor(valueType, nullable);
+  }
+
+  /**
+   * Return the ScalarType for array elements mapped by a registered converter, or null if there is none.
+   */
+  private ScalarType<?> customArrayElementType(Type valueType) {
+    ScalarType<?> scalarType = typeMap.get(valueType);
+    return scalarType instanceof ScalarTypeWrapper ? scalarType : null;
   }
 
   private Class<? extends Enum<?>> asEnumClass(Type valueType) {

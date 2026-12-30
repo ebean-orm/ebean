@@ -7,6 +7,9 @@ import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -23,6 +26,13 @@ interface ArrayElementConverter<T> {
    * Convert the array element from its DB array form.
    */
   T fromDbArray(Object rawValue);
+
+  /**
+   * Convert the elements to values that can be written as json.
+   */
+  default Collection<?> toSerialized(Collection<?> elements) {
+    return elements;
+  }
 
   default Object[] toDbArray(Object[] objects) {
     return objects;
@@ -201,20 +211,15 @@ interface ArrayElementConverter<T> {
   }
 
   /**
-   * String converter (noop based).
+   * Base for converters that use a ScalarType to convert to and from the DB array form.
    */
   @SuppressWarnings("rawtypes")
-  class EnumConverter implements ArrayElementConverter {
+  abstract class BaseScalarConverter implements ArrayElementConverter {
 
-    private final ScalarType<?> scalarType;
+    final ScalarType<?> scalarType;
 
-    EnumConverter(ScalarType<?> scalarType) {
+    BaseScalarConverter(ScalarType<?> scalarType) {
       this.scalarType = scalarType;
-    }
-
-    @Override
-    public Object fromSerialized(Object rawValue) {
-      return scalarType.parse((String) rawValue);
     }
 
     @Override
@@ -229,6 +234,46 @@ interface ArrayElementConverter<T> {
         dbArray[i] = scalarType.toJdbcType(objects[i]);
       }
       return dbArray;
+    }
+  }
+
+  /**
+   * Converter for enum elements.
+   */
+  class EnumConverter extends BaseScalarConverter {
+
+    EnumConverter(ScalarType<?> scalarType) {
+      super(scalarType);
+    }
+
+    @Override
+    public Object fromSerialized(Object rawValue) {
+      return scalarType.parse((String) rawValue);
+    }
+  }
+
+  /**
+   * Converter for elements mapped by a custom ScalarType.
+   */
+  final class ScalarConverter extends BaseScalarConverter {
+
+    ScalarConverter(ScalarType<?> scalarType) {
+      super(scalarType);
+    }
+
+    @Override
+    public Object fromSerialized(Object rawValue) {
+      return rawValue == null ? null : scalarType.parse(rawValue.toString());
+    }
+
+    @Override
+    public Collection<?> toSerialized(Collection elements) {
+      List<Object> result = new ArrayList<>(elements.size());
+      for (Object element : elements) {
+        Object value = element == null ? null : scalarType.toJdbcType(element);
+        result.add(value == null || value instanceof Number ? value : scalarType.format(element));
+      }
+      return result;
     }
   }
 

@@ -1,5 +1,6 @@
 package io.ebeaninternal.server.type;
 
+import io.ebean.config.dbplatform.DbPlatformType;
 import io.ebean.core.type.DataReader;
 import io.ebean.core.type.DocPropertyType;
 import io.ebean.core.type.ScalarType;
@@ -76,6 +77,10 @@ abstract class ScalarTypeArrayBase<T> extends ScalarTypeJsonCollection<T> {
     switch (scalarType.jdbcType()) {
       case Types.INTEGER:
         return "integer";
+      case Types.BIGINT:
+        return "bigint";
+      case DbPlatformType.UUID:
+        return "uuid";
       case Types.VARCHAR:
         return "varchar";
       default:
