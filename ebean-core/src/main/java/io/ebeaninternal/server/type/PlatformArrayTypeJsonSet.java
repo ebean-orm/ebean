@@ -38,4 +38,9 @@ class PlatformArrayTypeJsonSet implements PlatformArrayTypeFactory {
     final ArrayElementConverter.EnumConverter converter = new ArrayElementConverter.EnumConverter(scalarType);
     return new ScalarTypeJsonSet.VarcharWithConverter(scalarType.docType(), nullable, converter);
   }
+
+  @Override
+  public ScalarType<?> typeForScalar(ScalarType<?> scalarType, boolean nullable) {
+    return new ScalarTypeJsonSet.VarcharWithConverter(scalarType.docType(), nullable, new ArrayElementConverter.ScalarConverter(scalarType));
+  }
 }

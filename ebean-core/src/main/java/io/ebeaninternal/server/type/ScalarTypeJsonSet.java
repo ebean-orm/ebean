@@ -105,21 +105,45 @@ class ScalarTypeJsonSet extends ScalarTypeJsonCollectionValue<Set> {
       return convert(value);
     }
 
+    @Override
     @SuppressWarnings("unchecked")
+    public String formatValue(Set value) {
+      try {
+        return EJson.write(converter.toSerialized(value));
+      } catch (IOException e) {
+        throw new PersistenceException("Failed to format Set into JSON content", e);
+      }
+    }
+
+    @Override
+    public Set jsonRead(JsonReader parser) throws IOException {
+      return convert(new LinkedHashSet(EJson.parseList(parser, parser.currentToken())));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void jsonWrite(JsonWriter writer, Set value) throws IOException {
+      EJson.write(converter.toSerialized(value), writer);
+    }
+
     private Set convert(String json) {
       try {
-        Set<Object> rawSet = EJson.parseSet(json, false);
-        if (rawSet == null) {
-          return null;
-        }
-        final Set result = new LinkedHashSet(rawSet.size());
-        for (Object o : rawSet) {
-          result.add(converter.fromSerialized(o));
-        }
-        return new ModifyAwareSet(result);
+        return convert(EJson.parseSet(json, false));
       } catch (IOException e) {
         throw new TextException("Failed to parse JSON [{}] as Set", json, e);
       }
+    }
+
+    @SuppressWarnings("unchecked")
+    private Set convert(Set<Object> rawSet) {
+      if (rawSet == null) {
+        return null;
+      }
+      final Set result = new LinkedHashSet(rawSet.size());
+      for (Object o : rawSet) {
+        result.add(converter.fromSerialized(o));
+      }
+      return new ModifyAwareSet(result);
     }
   }
 }

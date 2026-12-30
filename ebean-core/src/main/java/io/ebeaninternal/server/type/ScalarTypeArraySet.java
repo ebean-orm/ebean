@@ -66,6 +66,11 @@ class ScalarTypeArraySet extends ScalarTypeArrayBase<Set> implements ScalarTypeA
     public ScalarType<?> typeForEnum(ScalarType<?> scalarType, boolean nullable) {
       return new ScalarTypeArraySet(nullable, arrayTypeFor(scalarType), scalarType.docType(), new ArrayElementConverter.EnumConverter(scalarType), scalarType.type());
     }
+
+    @Override
+    public ScalarType<?> typeForScalar(ScalarType<?> scalarType, boolean nullable) {
+      return new ScalarTypeArraySet(nullable, arrayTypeFor(scalarType), scalarType.docType(), new ArrayElementConverter.ScalarConverter(scalarType), scalarType.type());
+    }
   }
 
   private final String arrayType;
@@ -131,7 +136,7 @@ class ScalarTypeArraySet extends ScalarTypeArrayBase<Set> implements ScalarTypeA
   @Override
   public String formatValue(Set value) {
     try {
-      return EJson.write(value);
+      return EJson.write(converter.toSerialized(value));
     } catch (IOException e) {
       throw new PersistenceException("Failed to format List into JSON content", e);
     }
@@ -168,7 +173,7 @@ class ScalarTypeArraySet extends ScalarTypeArrayBase<Set> implements ScalarTypeA
 
   @Override
   public void jsonWrite(JsonWriter writer, Set value) throws IOException {
-    EJson.write(value, writer);
+    EJson.write(converter.toSerialized(value), writer);
   }
 
 }

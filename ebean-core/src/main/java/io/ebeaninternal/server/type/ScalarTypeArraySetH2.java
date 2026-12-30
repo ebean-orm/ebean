@@ -61,6 +61,11 @@ final class ScalarTypeArraySetH2 extends ScalarTypeArraySet {
     public ScalarType<?> typeForEnum(ScalarType<?> scalarType, boolean nullable) {
       return new ScalarTypeArraySetH2(nullable, "varchar", DocPropertyType.TEXT, new ArrayElementConverter.EnumConverter(scalarType), scalarType.type());
     }
+
+    @Override
+    public ScalarType<?> typeForScalar(ScalarType<?> scalarType, boolean nullable) {
+      return new ScalarTypeArraySetH2(nullable, arrayTypeFor(scalarType), scalarType.docType(), new ArrayElementConverter.ScalarConverter(scalarType), scalarType.type());
+    }
   }
 
   @SuppressWarnings("rawtypes")

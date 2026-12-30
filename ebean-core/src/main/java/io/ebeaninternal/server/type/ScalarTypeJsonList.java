@@ -103,21 +103,45 @@ class ScalarTypeJsonList extends ScalarTypeJsonCollectionValue<List> {
       return convert(value);
     }
 
+    @Override
     @SuppressWarnings("unchecked")
+    public String formatValue(List value) {
+      try {
+        return EJson.write(converter.toSerialized(value));
+      } catch (IOException e) {
+        throw new PersistenceException("Failed to format List into JSON content", e);
+      }
+    }
+
+    @Override
+    public List jsonRead(JsonReader parser) throws IOException {
+      return convert(EJson.parseList(parser, parser.currentToken()));
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public void jsonWrite(JsonWriter writer, List value) throws IOException {
+      EJson.write(converter.toSerialized(value), writer);
+    }
+
     private List convert(String json) {
       try {
-        List<Object> rawList = EJson.parseList(json, false);
-        if (rawList == null) {
-          return null;
-        }
-        final List result = new ArrayList<>(rawList.size());
-        for (Object o : rawList) {
-          result.add(converter.fromSerialized(o));
-        }
-        return new ModifyAwareList(result);
+        return convert(EJson.parseList(json, false));
       } catch (IOException e) {
         throw new TextException("Failed to parse JSON [{}] as List", json, e);
       }
+    }
+
+    @SuppressWarnings("unchecked")
+    private List convert(List<Object> rawList) {
+      if (rawList == null) {
+        return null;
+      }
+      final List result = new ArrayList<>(rawList.size());
+      for (Object o : rawList) {
+        result.add(converter.fromSerialized(o));
+      }
+      return new ModifyAwareList(result);
     }
   }
 }
