@@ -177,6 +177,13 @@ class TestSensitiveBindLog extends BaseTestCase {
   }
 
   @Test
+  @ForPlatform(Platform.H2)
+  void emptyTuplesAndPairs_acceptPathThatIsNotAProperty() {
+    assertThat(DB.find(Order.class).where().inTuples(InTuples.of("id", "customer.some_db_column")).findList()).isEmpty();
+    assertThat(DB.find(Order.class).where().inPairs(new Pairs("status", "customer.some_db_column")).findList()).isEmpty();
+  }
+
+  @Test
   void updateQuery_bindLogMasksSensitiveValues() {
     EBasicSensitive bean = newBean("TX-update-query");
     DB.save(bean);

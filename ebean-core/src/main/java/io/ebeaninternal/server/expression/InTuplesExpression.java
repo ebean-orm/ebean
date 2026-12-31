@@ -44,6 +44,12 @@ final class InTuplesExpression extends AbstractExpression {
 
   @Override
   public void addBindValues(SpiExpressionBind request) {
+    if (entries.isEmpty()) {
+      // addSql renders an empty list as a constant without looking its properties up, so they are not looked up
+      // here either: a name that does not resolve, such as an association path that ends in a column name, fails
+      // only when the list has entries
+      return;
+    }
     ElPropertyValue[] props = new ElPropertyValue[properties.length];
     for (int i = 0; i < properties.length; i++) {
       props[i] = request.descriptor().elGetValue(properties[i]);
