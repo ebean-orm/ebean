@@ -63,7 +63,7 @@ class SlowQueryBindCaptureTest {
       .query();
 
     var sbc = new SlowQueryBindCapture((SpiQuery<?>) query);
-    assertThat(sbc.capture()).containsExactly("rob", "****");
+    assertThat(sbc.capture()).containsExactly("rob", "T**1");
   }
 
   @Test
@@ -76,7 +76,7 @@ class SlowQueryBindCaptureTest {
     query.findList();
 
     var sbc = new SlowQueryBindCapture((SpiQuery<?>) query);
-    assertThat(sbc.capture()).containsExactly(List.of("****", "T***2"));
+    assertThat(sbc.capture()).containsExactly(List.of("T**1", "T***2"));
   }
 
   @Test
@@ -89,7 +89,7 @@ class SlowQueryBindCaptureTest {
     query.findList();
 
     var sbc = new SlowQueryBindCapture((SpiQuery<?>) query);
-    assertThat(sbc.capture()).containsExactly("****%");
+    assertThat(sbc.capture()).containsExactly("T**1%");
   }
 
   @SuppressWarnings("unchecked")

@@ -16,6 +16,7 @@ class StrTest {
   void maskSensitive_showsFirstAndLastCharacter() {
     assertThat(Str.maskSensitive("abcde")).isEqualTo("a***e");
     assertThat(Str.maskSensitive("123-45-6789")).isEqualTo("1*********9");
+    assertThat(Str.maskSensitive("1234")).isEqualTo("1**4");
   }
 
   @Test
@@ -24,7 +25,6 @@ class StrTest {
     assertThat(Str.maskSensitive("a")).isEqualTo("*");
     assertThat(Str.maskSensitive("ab")).isEqualTo("**");
     assertThat(Str.maskSensitive("123")).isEqualTo("***");
-    assertThat(Str.maskSensitive("1234")).isEqualTo("****");
   }
 
   @Test
@@ -53,7 +53,7 @@ class StrTest {
   void maskSensitive_countsCodePoints() {
     String scriptA = "\uD835\uDC9C";
     assertThat(Str.maskSensitive(scriptA + "bcd" + scriptA)).isEqualTo(scriptA + "***" + scriptA);
-    assertThat(Str.maskSensitive(scriptA + "bc" + scriptA)).isEqualTo("****");
+    assertThat(Str.maskSensitive(scriptA + "b" + scriptA)).isEqualTo("***");
     assertThat(Str.maskSensitive(scriptA + scriptA)).isEqualTo("**");
   }
 }

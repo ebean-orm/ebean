@@ -46,8 +46,8 @@ public interface SpiExpressionBind {
   /**
    * Add a bind value of a sensitive property, and the masked form that the bind log shows instead of it. A caller that
    * adds wildcards, escape characters or a separator to the value passes the masked value with the same additions, so
-   * that they are not counted as characters of the value: a search for the ending {@code 6789} is logged as
-   * {@code %****}, not as {@code %***9}.
+   * that they are not counted as characters of the value: a search for the ending {@code 789} is logged as
+   * {@code %***}, not as {@code %**9}.
    */
   void addBindSensitiveValue(Object bindValue, Object maskedValue);
 

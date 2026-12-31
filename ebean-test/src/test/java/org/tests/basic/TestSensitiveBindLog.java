@@ -105,7 +105,7 @@ class TestSensitiveBindLog extends BaseTestCase {
     assertThat(sql).hasSize(13);
     assertThat(sql.get(0)).contains("; --bind(visible-name,T******y)");
     assertThat(sql.get(1)).contains("; --bind(Array[2]={T******y,T******r})");
-    assertThat(sql.get(2)).contains("; --bind(****%)");
+    assertThat(sql.get(2)).contains("; --bind(T**q%)");
     assertThat(sql.get(3)).contains("; --bind(****,****)");
     assertThat(sql.get(4)).contains("; --bind(4**************1)");
     assertThat(sql.get(5)).contains("; --bind(****,****)");
@@ -113,7 +113,7 @@ class TestSensitiveBindLog extends BaseTestCase {
     assertThat(sql.get(7)).contains("; --bind(****)");
     assertThat(sql.get(8)).contains("; --bind(T******y)");
     assertThat(sql.get(9)).contains("; --bind(S*********d)");
-    assertThat(sql.get(10)).contains("; --bind(%****)");
+    assertThat(sql.get(10)).contains("; --bind(%6**9)");
     assertThat(sql.get(11)).contains("; --bind(%t******y%)");
     assertThat(sql.get(12)).contains("; --bind(****)");
   }
@@ -152,7 +152,7 @@ class TestSensitiveBindLog extends BaseTestCase {
     assertThat(sql).hasSize(3);
     assertThat(sql.get(0)).contains("; --bind(T****b)");
     assertThat(sql.get(1)).contains("; --bind(visible-name,T****b)");
-    assertThat(sql.get(2)).contains("; --bind(%****)");
+    assertThat(sql.get(2)).contains("; --bind(%6**9)");
   }
 
   @Test

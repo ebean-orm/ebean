@@ -11,7 +11,7 @@ public final class Str {
    * The longest sensitive value that the bind log masks completely. Showing the first and last character of a shorter
    * value would reveal most of it: a three digit card security code logged as {@code 1*3} is recovered in ten guesses.
    */
-  private static final int FULL_MASK_MAX_LENGTH = 4;
+  private static final int FULL_MASK_MAX_LENGTH = 3;
 
   /**
    * The bind log form of a sensitive value that shows none of its characters. It is used for a value that is not text,
@@ -78,7 +78,7 @@ public final class Str {
 
   /**
    * Return the bind log form of a sensitive property value. Text shows its first and last character with one asterisk
-   * for each character in between, for example {@code 1*********9} for {@code 123-45-6789}, and text of up to four
+   * for each character in between, for example {@code 1*********9} for {@code 123-45-6789}, and text of up to three
    * characters becomes asterisks only, one for each character. Characters are counted as code points. Any other value,
    * such as a number, a date, a Boolean, an enum constant or a JSON document, becomes {@code ****}. Null stays
    * {@code null}.
