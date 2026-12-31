@@ -39,6 +39,7 @@ class Config {
   private String password;
   private final DatabaseBuilder.Settings config;
   private boolean containerDropCreate;
+  private boolean skipDdl;
   private final Properties dockerProperties = new Properties();
 
   Config(String db, String platform, String databaseName, DatabaseBuilder.Settings config) {
@@ -82,7 +83,20 @@ class Config {
     }
   }
 
+  void skipDdl() {
+    skipDdl = true;
+    // DatabaseConfig reads these properties after the auto-configuration hook.
+    String prefix = "ebean." + config.getName() + ".";
+    setProperty(prefix + "ddl.run", "false");
+    setProperty(prefix + "ddl.generate", "false");
+    setProperty(prefix + "ddl.createOnly", "false");
+    setProperty(prefix + "migration.run", "false");
+  }
+
   void ddlMode(String defaultMode) {
+    if (skipDdl) {
+      return;
+    }
     String ddlMode = properties.getProperty("ebean.test.ddlMode", defaultMode);
     if (ddlMode == null) {
       throw new IllegalStateException("No ebean.test.ddlMode set?  Expect one of " + DDL_MODE_OPTIONS);

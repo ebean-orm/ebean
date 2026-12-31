@@ -24,6 +24,7 @@ import static java.lang.System.Logger.Level.INFO;
 public class AutoConfigureForTesting implements AutoConfigure {
 
   private static final System.Logger log = AppLog.getLogger("io.ebean.test");
+  private static final RunOnceMarker RUN_ONCE = new RunOnceMarker();
 
   /**
    * System property that can override the platform.  mvn clean test -Ddb=sqlserver
@@ -50,9 +51,7 @@ public class AutoConfigureForTesting implements AutoConfigure {
     }
     String testPlatform = properties.getProperty("ebean.test.platform");
     log.log(DEBUG, "automatic testing config - with ebean.test.platform:{0} name:{1} environmentDb:{2}", testPlatform, config.getName(), environmentDb);
-    if (RunOnceMarker.isRun()) {
-      setupPlatform(environmentDb, config);
-    }
+    RUN_ONCE.configure(new PlatformAutoConfig(environmentDb, config));
   }
 
   @Override
@@ -114,12 +113,5 @@ public class AutoConfigureForTesting implements AutoConfigure {
    */
   private void setupProviders(DatabaseBuilder.Settings config) {
     new ProviderAutoConfig(config).run();
-  }
-
-  /**
-   * Setup the platform for testing including docker as needed and adjusting datasource config as needed.
-   */
-  private void setupPlatform(String db, DatabaseBuilder.Settings config) {
-    new PlatformAutoConfig(db, config).run();
   }
 }
