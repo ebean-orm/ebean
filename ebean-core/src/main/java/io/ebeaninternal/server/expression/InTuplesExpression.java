@@ -3,6 +3,7 @@ package io.ebeaninternal.server.expression;
 import io.ebean.InTuples;
 import io.ebean.service.SpiInTuples;
 import io.ebeaninternal.api.*;
+import io.ebeaninternal.server.el.ElPropertyValue;
 
 import java.util.List;
 
@@ -43,10 +44,19 @@ final class InTuplesExpression extends AbstractExpression {
 
   @Override
   public void addBindValues(SpiExpressionBind request) {
+    if (entries.isEmpty()) {
+      // addSql renders an empty list as a constant without looking its properties up, so they are not looked up
+      // here either: a name that does not resolve, such as an association path that ends in a column name, fails
+      // only when the list has entries
+      return;
+    }
+    ElPropertyValue[] props = new ElPropertyValue[properties.length];
+    for (int i = 0; i < properties.length; i++) {
+      props[i] = request.descriptor().elGetValue(properties[i]);
+    }
     for (Object[] entry : entries) {
-      for (Object value : entry) {
-        requireNonNull(value);
-        request.addBindValue(value);
+      for (int i = 0; i < entry.length; i++) {
+        request.addBindValue(props[i], requireNonNull(entry[i]));
       }
     }
   }

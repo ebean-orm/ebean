@@ -16,13 +16,15 @@ final class BeanPropertyOverride {
   private final int dbLength;
   private final int dbScale;
   private final String dbColumnDefn;
+  private final boolean sensitive;
 
-  BeanPropertyOverride(String dbColumn, boolean dbNullable, int dbLength, int  dbScale, String dbColumnDefn) {
+  BeanPropertyOverride(String dbColumn, boolean dbNullable, int dbLength, int  dbScale, String dbColumnDefn, boolean sensitive) {
     this.dbColumn = InternString.intern(dbColumn);
     this.dbNullable = dbNullable;
     this.dbLength = dbLength;
     this.dbScale = dbScale;
     this.dbColumnDefn = dbColumnDefn;
+    this.sensitive = sensitive;
   }
 
   String getDbColumn() {
@@ -43,6 +45,13 @@ final class BeanPropertyOverride {
 
   String getDbColumnDefn() {
     return dbColumnDefn;
+  }
+
+  /**
+   * Return true if the {@code @Embedded} property is sensitive, which makes the scalar properties of the embedded bean sensitive.
+   */
+  boolean isSensitive() {
+    return sensitive;
   }
 
   String replace(String src, String srcDbColumn) {

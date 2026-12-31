@@ -4,6 +4,7 @@ import io.ebean.util.SplitName;
 import io.ebeaninternal.api.*;
 import io.ebeaninternal.server.deploy.BeanDescriptor;
 import io.ebeaninternal.server.el.ElPropertyDeploy;
+import io.ebeaninternal.server.el.ElPropertyValue;
 
 import java.io.IOException;
 
@@ -76,7 +77,13 @@ final class BetweenPropertyExpression extends NonPrepareExpression {
 
   @Override
   public void addBindValues(SpiExpressionBind request) {
-    request.addBindValue(val());
+    ElPropertyValue low = request.descriptor().elGetValue(name(lowProperty));
+    ElPropertyValue high = request.descriptor().elGetValue(name(highProperty));
+    if (low != null && low.isSensitive() || high != null && high.isSensitive()) {
+      request.addBindSensitiveValue(val());
+    } else {
+      request.addBindValue(val());
+    }
   }
 
   @Override

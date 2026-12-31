@@ -4,7 +4,9 @@ import io.ebean.Pairs;
 import io.ebean.Pairs.Entry;
 import io.ebean.event.BeanQueryRequest;
 import io.ebeaninternal.api.*;
+import io.ebeaninternal.server.el.ElPropertyValue;
 import io.ebeaninternal.server.persist.MultiValueWrapper;
+import io.ebeaninternal.server.util.Str;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -62,7 +64,31 @@ final class InPairsExpression extends AbstractExpression {
     for (Pairs.Entry entry : entries) {
       concatBindValues.add(concat(entry.getA(), entry.getB()));
     }
-    request.addBindValue(new MultiValueWrapper(concatBindValues, String.class));
+    MultiValueWrapper bindValue = new MultiValueWrapper(concatBindValues, String.class);
+    if (entries.isEmpty()) {
+      // addSql renders an empty list as a constant without looking its properties up, so they are not looked up
+      // here either: a name that does not resolve, such as an association path that ends in a column name, fails
+      // only when the list has entries
+      request.addBindValue(bindValue);
+      return;
+    }
+    ElPropertyValue prop0 = request.descriptor().elGetValue(property0);
+    ElPropertyValue prop1 = request.descriptor().elGetValue(property1);
+    boolean sensitive0 = prop0 != null && prop0.isSensitive();
+    boolean sensitive1 = prop1 != null && prop1.isSensitive();
+    if (sensitive0 || sensitive1) {
+      // mask the value of a sensitive property before it is joined, so that the separator and the other value are
+      // not counted as its characters
+      List<String> maskedValues = new ArrayList<>(entries.size());
+      for (Pairs.Entry entry : entries) {
+        Object a = sensitive0 ? Str.maskSensitive(entry.getA()) : entry.getA();
+        Object b = sensitive1 ? Str.maskSensitive(entry.getB()) : entry.getB();
+        maskedValues.add(concat(a, b));
+      }
+      request.addBindSensitiveValue(bindValue, new MultiValueWrapper(maskedValues, String.class));
+    } else {
+      request.addBindValue(bindValue);
+    }
   }
 
   /**

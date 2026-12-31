@@ -4,6 +4,7 @@ import io.ebeaninternal.api.BindValuesKey;
 import io.ebeaninternal.api.SpiExpression;
 import io.ebeaninternal.api.SpiExpressionBind;
 import io.ebeaninternal.api.SpiExpressionRequest;
+import io.ebeaninternal.server.el.ElPropertyValue;
 
 import java.io.IOException;
 import java.util.Objects;
@@ -104,13 +105,14 @@ final class JsonPathExpression extends AbstractExpression {
 
   @Override
   public void addBindValues(SpiExpressionBind request) {
+    ElPropertyValue prop = getElProp(request);
     if (value != null) {
       // value is null for EXISTS/NOT EXISTS
-      request.addBindValue(value);
+      request.addBindValue(prop, value);
     }
     if (upperValue != null) {
       // upperValue only for BETWEEN operator
-      request.addBindValue(upperValue);
+      request.addBindValue(prop, upperValue);
     }
   }
 }

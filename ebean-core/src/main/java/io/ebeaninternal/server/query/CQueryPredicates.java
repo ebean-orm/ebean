@@ -372,6 +372,30 @@ public final class CQueryPredicates {
   }
 
   /**
+   * Return the positions of the encryption keys in {@link #whereExprBindValues()}.
+   */
+  public BitSet whereExprEncryptKeyPositions() {
+    BitSet positions = new BitSet();
+    if (where != null) {
+      int offset = idValue == null ? 0 : 1;
+      where.encryptKeyPositions().stream().forEach(position -> positions.set(position + offset));
+    }
+    return positions;
+  }
+
+  /**
+   * Return the masked forms of the values of sensitive properties, by their position in {@link #whereExprBindValues()}.
+   */
+  public Map<Integer, Object> whereExprSensitiveValues() {
+    Map<Integer, Object> values = new HashMap<>();
+    if (where != null) {
+      int offset = idValue == null ? 0 : 1;
+      where.sensitiveValues().forEach((position, maskedValue) -> values.put(position + offset, maskedValue));
+    }
+    return values;
+  }
+
+  /**
    * Return the db update set clause for an UpdateQuery.
    */
   String dbUpdateClause() {

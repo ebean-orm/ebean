@@ -7,6 +7,8 @@ import io.ebean.UpdateQuery;
 import io.ebean.core.type.ScalarType;
 import io.ebeaninternal.server.deploy.BeanDescriptor;
 import io.ebeaninternal.server.deploy.BeanProperty;
+import io.ebeaninternal.server.el.ElPropertyValue;
+import jakarta.persistence.PersistenceException;
 
 /**
  * Default implementation of UpdateQuery.
@@ -30,9 +32,22 @@ public final class DefaultUpdateQuery<T> implements UpdateQuery<T> {
     } else {
       final BeanProperty beanProperty = descriptor.beanProperty(property);
       final ScalarType<Object> scalarType = (beanProperty == null) ? null: beanProperty.scalarType();
-      values.set(property, value, scalarType);
+      values.set(property, value, scalarType, isSensitive(property));
     }
     return this;
+  }
+
+  /**
+   * Return true if the property at the given path is sensitive. A path that does not resolve to a property, such as an
+   * association path that ends in a column name, is not sensitive, so that set() accepts it as it did before.
+   */
+  private boolean isSensitive(String property) {
+    try {
+      ElPropertyValue elProperty = descriptor.elGetValue(property);
+      return elProperty != null && elProperty.isSensitive();
+    } catch (PersistenceException e) {
+      return false;
+    }
   }
 
   @Override

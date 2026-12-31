@@ -3,6 +3,7 @@ package io.ebeaninternal.server.deploy.parse;
 import io.ebean.annotation.DbForeignKey;
 import io.ebean.annotation.FetchPreference;
 import io.ebean.annotation.Formula2;
+import io.ebean.annotation.Sensitive;
 import io.ebean.annotation.TenantId;
 import io.ebean.annotation.Where;
 import io.ebean.config.NamingConvention;
@@ -240,6 +241,9 @@ final class AnnotationAssocOnes extends AnnotationAssoc {
     prop.setEmbedded();
     prop.setDbInsertable(true);
     prop.setDbUpdateable(true);
+    if (has(prop, Sensitive.class)) {
+      prop.setSensitive();
+    }
     try {
       prop.setColumnPrefix(embedded.prefix());
     } catch (NoSuchMethodError e) {

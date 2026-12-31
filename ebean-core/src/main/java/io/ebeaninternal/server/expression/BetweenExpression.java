@@ -42,8 +42,8 @@ final class BetweenExpression extends AbstractExpression {
       String encryptKey = prop.beanProperty().encryptKey().getStringValue();
       request.addBindEncryptKey(encryptKey);
     }
-    request.addBindValue(low());
-    request.addBindValue(high());
+    request.addBindValue(prop, low());
+    request.addBindValue(prop, high());
   }
 
   @Override

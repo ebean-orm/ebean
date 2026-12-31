@@ -77,6 +77,14 @@ public final class BeanFkeyProperty implements ElPropertyValue {
     return false;
   }
 
+  /**
+   * Returns false for keys.
+   */
+  @Override
+  public boolean isSensitive() {
+    return false;
+  }
+
   @Override
   public Object localEncrypt(Object value) {
     throw new IllegalArgumentException("Should not get here?");

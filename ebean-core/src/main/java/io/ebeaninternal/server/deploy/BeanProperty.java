@@ -131,6 +131,7 @@ public class BeanProperty implements ElPropertyValue, Property, STreeProperty {
   private final boolean formula;
   private final boolean dbEncrypted;
   private final boolean localEncrypted;
+  private final boolean sensitive;
   private final int dbEncryptedType;
   private final int dbType;
   final boolean excludedFromHistory;
@@ -197,6 +198,7 @@ public class BeanProperty implements ElPropertyValue, Property, STreeProperty {
     this.importedPrimaryKey = deploy.isImportedPrimaryKey();
     this.discriminator = deploy.isDiscriminator();
     this.localEncrypted = deploy.isLocalEncrypted();
+    this.sensitive = deploy.isSensitive();
     this.dbEncrypted = deploy.isDbEncrypted();
     this.dbEncryptedType = deploy.getDbEncryptedType();
     this.dbEncryptFunction = deploy.getDbEncryptFunction();
@@ -317,6 +319,7 @@ public class BeanProperty implements ElPropertyValue, Property, STreeProperty {
     this.unidirectionalShadow = source.unidirectionalShadow;
     this.discriminator = source.discriminator;
     this.localEncrypted = source.isLocalEncrypted();
+    this.sensitive = source.isSensitive() || override.isSensitive();
     this.isTransient = source.isTransient();
     this.secondaryTable = source.isSecondaryTable();
     this.secondaryTableJoin = source.secondaryTableJoin;
@@ -1300,6 +1303,14 @@ public class BeanProperty implements ElPropertyValue, Property, STreeProperty {
   @Override
   public boolean isLocalEncrypted() {
     return localEncrypted;
+  }
+
+  /**
+   * Return true if the property holds sensitive data, whose values the bind log shows only partly.
+   */
+  @Override
+  public boolean isSensitive() {
+    return sensitive;
   }
 
   /**

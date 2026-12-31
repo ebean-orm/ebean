@@ -65,6 +65,11 @@ final class SlowQueryBindCapture implements SpiExpressionBind {
   }
 
   @Override
+  public void addBindSensitiveValue(Object bindValue, Object maskedValue) {
+    add(maskedValue);
+  }
+
+  @Override
   public String escapeLikeString(String value) {
     return query.descriptor().ebeanServer().databasePlatform().escapeLikeString(value);
   }

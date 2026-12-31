@@ -176,6 +176,11 @@ public final class ElPropertyChain implements ElPropertyValue {
   }
 
   @Override
+  public boolean isSensitive() {
+    return lastElPropertyValue.isSensitive();
+  }
+
+  @Override
   public Object localEncrypt(Object value) {
     return lastElPropertyValue.localEncrypt(value);
   }

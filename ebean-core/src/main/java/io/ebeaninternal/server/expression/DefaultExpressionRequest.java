@@ -11,7 +11,10 @@ import io.ebeaninternal.server.persist.Binder;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.BitSet;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public final class DefaultExpressionRequest implements SpiExpressionRequest {
 
@@ -25,6 +28,8 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
   private int paramIndex;
   private final boolean enableBindLog;
   private StringBuilder bindLog;
+  private BitSet encryptKeyPositions;
+  private Map<Integer, Object> sensitiveValues;
 
   public DefaultExpressionRequest(SpiOrmQueryRequest<?> queryRequest, DeployParser deployParser, Binder binder, SpiExpressionList<?> expressionList) {
     this.queryRequest = queryRequest;
@@ -143,6 +148,10 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
 
   @Override
   public void addBindEncryptKey(Object bindValue) {
+    if (encryptKeyPositions == null) {
+      encryptKeyPositions = new BitSet();
+    }
+    encryptKeyPositions.set(bindValues.size());
     bindValues.add(bindValue);
     bindLog("****");
   }
@@ -151,6 +160,16 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
   public void addBindValue(Object bindValue) {
     bindValues.add(bindValue);
     bindLog(bindValue);
+  }
+
+  @Override
+  public void addBindSensitiveValue(Object bindValue, Object maskedValue) {
+    if (sensitiveValues == null) {
+      sensitiveValues = new HashMap<>();
+    }
+    sensitiveValues.put(bindValues.size(), maskedValue);
+    bindValues.add(bindValue);
+    bindLog(maskedValue);
   }
 
   private void bindLog(Object val) {
@@ -166,6 +185,20 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
 
   public String bindLog() {
     return bindLog == null ? "" : bindLog.toString();
+  }
+
+  /**
+   * Return the positions of the encryption keys among the bind values.
+   */
+  public BitSet encryptKeyPositions() {
+    return encryptKeyPositions == null ? new BitSet() : (BitSet) encryptKeyPositions.clone();
+  }
+
+  /**
+   * Return the masked forms of the values of sensitive properties, by their position among the bind values.
+   */
+  public Map<Integer, Object> sensitiveValues() {
+    return sensitiveValues == null ? new HashMap<>() : new HashMap<>(sensitiveValues);
   }
 
   @Override

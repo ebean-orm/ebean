@@ -4,6 +4,7 @@ import io.ebeaninternal.api.BindValuesKey;
 import io.ebeaninternal.api.SpiExpression;
 import io.ebeaninternal.api.SpiExpressionBind;
 import io.ebeaninternal.api.SpiExpressionRequest;
+import io.ebeaninternal.server.el.ElPropertyValue;
 
 /**
  * Bitwise expression.
@@ -54,7 +55,8 @@ final class BitwiseExpression extends AbstractExpression {
 
   @Override
   public void addBindValues(SpiExpressionBind request) {
-    request.addBindValue(flags);
-    request.addBindValue(match);
+    ElPropertyValue prop = getElProp(request);
+    request.addBindValue(prop, flags);
+    request.addBindValue(prop, match);
   }
 }

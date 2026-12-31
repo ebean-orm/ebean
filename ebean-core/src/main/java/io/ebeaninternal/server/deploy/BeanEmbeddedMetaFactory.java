@@ -41,7 +41,7 @@ final class BeanEmbeddedMetaFactory {
       int dbLength = dbLength(column, sourceProperties[i]);
       int dbScale = dbScale(column, sourceProperties[i]);
       String colDefn = getDbColumnDefn(column, sourceProperties[i]);
-      BeanPropertyOverride overrides = new BeanPropertyOverride(dbColumn, dbNullable, dbLength, dbScale, colDefn);
+      BeanPropertyOverride overrides = new BeanPropertyOverride(dbColumn, dbNullable, dbLength, dbScale, colDefn, prop.isSensitive());
       embeddedProperties[i] = sourceProperties[i].override(overrides);
     }
 

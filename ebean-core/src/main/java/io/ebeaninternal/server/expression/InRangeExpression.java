@@ -39,13 +39,13 @@ final class InRangeExpression extends AbstractExpression {
       // bind the key twice, for both values
       String encryptKey = prop.beanProperty().encryptKey().getStringValue();
       request.addBindEncryptKey(encryptKey);
-      request.addBindValue(low());
+      request.addBindValue(prop, low());
       request.addBindEncryptKey(encryptKey);
-      request.addBindValue(high());
+      request.addBindValue(prop, high());
       return;
     }
-    request.addBindValue(low());
-    request.addBindValue(high());
+    request.addBindValue(prop, low());
+    request.addBindValue(prop, high());
 
   }
 

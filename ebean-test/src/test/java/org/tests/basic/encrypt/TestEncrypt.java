@@ -38,6 +38,20 @@ public class TestEncrypt extends BaseTestCase {
 
   @Test
   @ForPlatform({Platform.H2, Platform.SQLSERVER}) // only run this on H2 - PGCrypto not happy on CI server
+  public void testSubQueryBind() {
+
+    LoggedSql.start();
+    DB.find(EBasicEncrypt.class)
+      .where().in("id", DB.find(EBasicEncrypt.class).select("id").where().startsWith("description", "Rob").query())
+      .findList();
+
+    List<String> loggedSql = LoggedSql.stop();
+    assertThat(loggedSql).hasSize(1);
+    assertThat(loggedSql.get(0)).contains("; --bind(****,Rob%)");
+  }
+
+  @Test
+  @ForPlatform({Platform.H2, Platform.SQLSERVER}) // only run this on H2 - PGCrypto not happy on CI server
   public void testQueryJoin() {
 
     LoggedSql.start();
