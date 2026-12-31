@@ -11,6 +11,7 @@ import io.ebeaninternal.server.persist.Binder;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.BitSet;
 import java.util.List;
 
 public final class DefaultExpressionRequest implements SpiExpressionRequest {
@@ -25,6 +26,7 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
   private int paramIndex;
   private final boolean enableBindLog;
   private StringBuilder bindLog;
+  private BitSet encryptKeyPositions;
 
   public DefaultExpressionRequest(SpiOrmQueryRequest<?> queryRequest, DeployParser deployParser, Binder binder, SpiExpressionList<?> expressionList) {
     this.queryRequest = queryRequest;
@@ -143,6 +145,10 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
 
   @Override
   public void addBindEncryptKey(Object bindValue) {
+    if (encryptKeyPositions == null) {
+      encryptKeyPositions = new BitSet();
+    }
+    encryptKeyPositions.set(bindValues.size());
     bindValues.add(bindValue);
     bindLog("****");
   }
@@ -166,6 +172,13 @@ public final class DefaultExpressionRequest implements SpiExpressionRequest {
 
   public String bindLog() {
     return bindLog == null ? "" : bindLog.toString();
+  }
+
+  /**
+   * Return the positions of the encryption keys among the bind values.
+   */
+  public BitSet encryptKeyPositions() {
+    return encryptKeyPositions == null ? new BitSet() : (BitSet) encryptKeyPositions.clone();
   }
 
   @Override
