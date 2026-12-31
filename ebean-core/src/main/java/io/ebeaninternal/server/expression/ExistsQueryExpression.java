@@ -8,6 +8,7 @@ import io.ebeaninternal.server.query.CQuery;
 
 import java.util.BitSet;
 import java.util.List;
+import java.util.Map;
 
 final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreExpression {
 
@@ -15,6 +16,7 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
   private final SpiQuery<?> subQuery;
   private List<Object> bindParams;
   private BitSet encryptKeyPositions;
+  private Map<Integer, Object> sensitiveValues;
   private String sql;
 
   ExistsQueryExpression(SpiQuery<?> subQuery, boolean not) {
@@ -66,6 +68,7 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
     CQuery<?> subQuery = compileSubQuery(request);
     this.bindParams = subQuery.predicates().whereExprBindValues();
     this.encryptKeyPositions = subQuery.predicates().whereExprEncryptKeyPositions();
+    this.sensitiveValues = subQuery.predicates().whereExprSensitiveValues();
     this.sql = subQuery.generatedSql().replace('\n', ' ');
   }
 
@@ -107,6 +110,8 @@ final class ExistsQueryExpression implements SpiExpression, UnsupportedDocStoreE
       Object bindParam = bindParams.get(i);
       if (encryptKeyPositions != null && encryptKeyPositions.get(i)) {
         request.addBindEncryptKey(bindParam);
+      } else if (sensitiveValues != null && sensitiveValues.containsKey(i)) {
+        request.addBindSensitiveValue(bindParam, sensitiveValues.get(i));
       } else {
         request.addBindValue(bindParam);
       }

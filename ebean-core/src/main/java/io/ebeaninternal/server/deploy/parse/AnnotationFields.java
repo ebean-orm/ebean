@@ -155,6 +155,9 @@ final class AnnotationFields extends AnnotationParser {
       prop.setTransient();
     }
     initEncrypt(prop);
+    if (has(prop, Sensitive.class)) {
+      prop.setSensitive();
+    }
     for (Index index : annotationIndexes(prop)) {
       addIndex(prop, index);
     }

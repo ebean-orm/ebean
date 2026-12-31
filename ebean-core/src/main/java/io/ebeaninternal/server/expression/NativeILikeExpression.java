@@ -6,6 +6,7 @@ import io.ebeaninternal.api.SpiExpression;
 import io.ebeaninternal.api.SpiExpressionBind;
 import io.ebeaninternal.api.SpiExpressionRequest;
 import io.ebeaninternal.server.el.ElPropertyValue;
+import io.ebeaninternal.server.util.Str;
 
 import java.io.IOException;
 
@@ -31,7 +32,12 @@ final class NativeILikeExpression extends AbstractExpression {
       String encryptKey = prop.beanProperty().encryptKey().getStringValue();
       request.addBindEncryptKey(encryptKey);
     }
-    request.addBindValue(val);
+    if (prop != null && prop.isSensitive()) {
+      // the wildcards of a raw pattern cannot be told apart from the value, so none of it is shown
+      request.addBindSensitiveValue(val, Str.FIXED_MASK);
+    } else {
+      request.addBindValue(val);
+    }
   }
 
   @Override

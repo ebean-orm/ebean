@@ -4,6 +4,7 @@ import io.ebean.core.type.ScalarType;
 import io.ebeaninternal.server.deploy.DeployParser;
 import io.ebeaninternal.server.persist.Binder;
 import io.ebeaninternal.server.bind.DataBind;
+import io.ebeaninternal.server.util.Str;
 
 import java.sql.SQLException;
 import java.util.LinkedHashMap;
@@ -54,10 +55,12 @@ public final class OrmUpdateProperties {
 
     final Object value;
     final ScalarType<Object> scalarType;
+    final boolean sensitive;
 
-    SimpleValue(Object value, ScalarType<Object> scalarType) {
+    SimpleValue(Object value, ScalarType<Object> scalarType, boolean sensitive) {
       this.value = value;
       this.scalarType = scalarType;
+      this.sensitive = sensitive;
     }
 
     @Override
@@ -77,7 +80,7 @@ public final class OrmUpdateProperties {
       } else {
         binder.bindObject(dataBind, value);
       }
-      dataBind.append(value).append(',');
+      dataBind.append(sensitive ? Str.maskSensitive(value) : value).append(',');
     }
   }
 
@@ -121,8 +124,8 @@ public final class OrmUpdateProperties {
    */
   private final LinkedHashMap<String, Value> values = new LinkedHashMap<>();
 
-  public void set(String propertyName, Object value, ScalarType<Object> scalarType) {
-    values.put(propertyName, new SimpleValue(value, scalarType));
+  public void set(String propertyName, Object value, ScalarType<Object> scalarType, boolean sensitive) {
+    values.put(propertyName, new SimpleValue(value, scalarType, sensitive));
   }
 
   public void setNull(String propertyName) {

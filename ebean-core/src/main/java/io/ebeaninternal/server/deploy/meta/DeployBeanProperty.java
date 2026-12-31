@@ -84,6 +84,7 @@ public class DeployBeanProperty implements DeployProperty {
   private String dbColumnDefn;
   private boolean isTransient;
   private boolean localEncrypted;
+  private boolean sensitive;
   private boolean jsonSerialize = true;
   private boolean jsonDeserialize = true;
   private MutationDetection mutationDetection;
@@ -331,6 +332,20 @@ public class DeployBeanProperty implements DeployProperty {
    */
   public void setLocalEncrypted() {
     this.localEncrypted = true;
+  }
+
+  /**
+   * Return true if the property holds sensitive data, whose values the bind log shows only partly.
+   */
+  public boolean isSensitive() {
+    return sensitive;
+  }
+
+  /**
+   * Mark the property as holding sensitive data, whose values the bind log shows only partly.
+   */
+  public void setSensitive() {
+    this.sensitive = true;
   }
 
   /**

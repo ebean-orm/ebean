@@ -7,6 +7,7 @@ import io.ebeaninternal.api.SpiQuery;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.tests.model.basic.Customer;
+import org.tests.model.basic.ESensitive;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +52,44 @@ class SlowQueryBindCaptureTest {
     assertThat(bindParams).hasSize(2);
     assertThat(bindParams.get(0)).isEqualTo("rob%");
     assertThat(bindParams.get(1)).isEqualTo("N");
+  }
+
+  @Test
+  void sensitiveCapture() {
+    Query<ESensitive> query = db.find(ESensitive.class)
+      .where()
+      .eq("name", "rob")
+      .eq("taxNumber", "TX-1")
+      .query();
+
+    var sbc = new SlowQueryBindCapture((SpiQuery<?>) query);
+    assertThat(sbc.capture()).containsExactly("rob", "****");
+  }
+
+  @Test
+  void sensitiveMultiValueCapture() {
+    Query<ESensitive> query = db.find(ESensitive.class)
+      .where()
+      .in("taxNumber", List.of("TX-1", "TX-22"))
+      .query();
+
+    query.findList();
+
+    var sbc = new SlowQueryBindCapture((SpiQuery<?>) query);
+    assertThat(sbc.capture()).containsExactly(List.of("****", "T***2"));
+  }
+
+  @Test
+  void sensitiveLikeCapture() {
+    Query<ESensitive> query = db.find(ESensitive.class)
+      .where()
+      .startsWith("taxNumber", "TX-1")
+      .query();
+
+    query.findList();
+
+    var sbc = new SlowQueryBindCapture((SpiQuery<?>) query);
+    assertThat(sbc.capture()).containsExactly("****%");
   }
 
   @SuppressWarnings("unchecked")

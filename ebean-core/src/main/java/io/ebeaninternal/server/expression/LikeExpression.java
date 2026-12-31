@@ -6,6 +6,7 @@ import io.ebeaninternal.api.SpiExpression;
 import io.ebeaninternal.api.SpiExpressionBind;
 import io.ebeaninternal.api.SpiExpressionRequest;
 import io.ebeaninternal.server.el.ElPropertyValue;
+import io.ebeaninternal.server.util.Str;
 
 import java.io.IOException;
 
@@ -34,7 +35,23 @@ final class LikeExpression extends AbstractValueExpression {
       request.addBindEncryptKey(encryptKey);
     }
     String bindValue = getValue(strValue(), caseInsensitive, type, request);
-    request.addBindValue(bindValue);
+    if (prop != null && prop.isSensitive()) {
+      request.addBindSensitiveValue(bindValue, maskedValue(request));
+    } else {
+      request.addBindValue(bindValue);
+    }
+  }
+
+  /**
+   * Return the bind log form of the value of a sensitive property. The value is masked before the wildcards and escape
+   * characters are added, as they are not part of it. A raw pattern gets the fixed mask, because the wildcards that the
+   * caller wrote cannot be told apart from the value.
+   */
+  private String maskedValue(SpiExpressionBind request) {
+    if (type == LikeType.RAW) {
+      return Str.FIXED_MASK;
+    }
+    return getValue(Str.maskSensitive(strValue()), caseInsensitive, type, request);
   }
 
   @Override

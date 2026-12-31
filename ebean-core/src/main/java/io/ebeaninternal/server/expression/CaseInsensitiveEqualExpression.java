@@ -42,7 +42,7 @@ final class CaseInsensitiveEqualExpression extends AbstractValueExpression {
       request.addBindEncryptKey(encryptKey);
     }
 
-    request.addBindValue(val());
+    request.addBindValue(prop, val());
   }
 
   @Override

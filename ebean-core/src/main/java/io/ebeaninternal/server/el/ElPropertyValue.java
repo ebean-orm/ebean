@@ -53,6 +53,11 @@ public interface ElPropertyValue extends ElPropertyDeploy, ExpressionPath {
   boolean isDbEncrypted();
 
   /**
+   * Return true if the property holds sensitive data, whose values the bind log shows only partly.
+   */
+  boolean isSensitive();
+
+  /**
    * Encrypt the input value return the encrypted value.
    */
   Object localEncrypt(Object value);

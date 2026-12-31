@@ -55,10 +55,11 @@ final class AllEqualsExpression extends NonPrepareExpression {
     if (propMap.isEmpty()) {
       return;
     }
-    for (Object value : propMap.values()) {
+    for (Map.Entry<String, Object> entry : propMap.entrySet()) {
+      Object value = entry.getValue();
       // null value uses is null clause
       if (value != null) {
-        request.addBindValue(value);
+        request.addBindValue(request.descriptor().elGetValue(name(entry.getKey())), value);
       }
     }
   }

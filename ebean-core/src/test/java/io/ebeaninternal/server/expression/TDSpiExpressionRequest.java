@@ -15,6 +15,8 @@ public class TDSpiExpressionRequest implements SpiExpressionRequest {
 
   List<Object> bindValues = new ArrayList<>();
 
+  List<Object> maskedValues = new ArrayList<>();
+
   final BeanDescriptor<?> descriptor;
 
   StringBuilder sql = new StringBuilder();
@@ -75,6 +77,12 @@ public class TDSpiExpressionRequest implements SpiExpressionRequest {
   @Override
   public void addBindValue(Object bindValue) {
     bindValues.add(bindValue);
+  }
+
+  @Override
+  public void addBindSensitiveValue(Object bindValue, Object maskedValue) {
+    bindValues.add(bindValue);
+    maskedValues.add(maskedValue);
   }
 
   @Override

@@ -140,7 +140,7 @@ public final class InExpression extends AbstractExpression implements IdInCommon
       }
     }
     // wrap in a multi value wrapper, later the binder will decide the bind strategy to use
-    request.addBindValue(new MultiValueWrapper(values));
+    request.addBindValue(prop, new MultiValueWrapper(values));
   }
 
   @Override

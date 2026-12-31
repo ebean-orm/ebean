@@ -88,7 +88,7 @@ public final class SimpleExpression extends AbstractValueExpression {
       }
     }
 
-    request.addBindValue(value());
+    request.addBindValue(prop, value());
   }
 
   @Override

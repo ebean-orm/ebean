@@ -8,6 +8,7 @@ import io.ebeaninternal.server.persist.BatchedPstmt;
 import io.ebeaninternal.server.persist.BatchedPstmtHolder;
 import io.ebeaninternal.server.persist.dmlbind.BindableRequest;
 import io.ebeaninternal.server.bind.DataBind;
+import io.ebeaninternal.server.util.Str;
 
 import jakarta.persistence.OptimisticLockException;
 import java.sql.Connection;
@@ -223,9 +224,13 @@ public abstract class DmlHandler implements PersistHandler, BindableRequest {
       } else if (value == null && !prop.isNullable() && prop.isArrayType()) {
         bindLog.append("[]"); // null bound as empty array
       } else {
-        String sv = String.valueOf(value);
+        boolean sensitive = prop.isSensitive();
+        String sv = sensitive ? Str.maskSensitive(value) : String.valueOf(value);
         if (sv.length() > 50) {
           sv = sv.substring(0, 47) + "...";
+        }
+        if (sensitive) {
+          bindLog.append(prop.name()).append('=');
         }
         bindLog.append(sv);
       }
