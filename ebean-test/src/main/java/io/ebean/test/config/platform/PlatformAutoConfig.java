@@ -7,6 +7,7 @@ import io.ebean.test.containers.ContainerFactory;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Properties;
+import java.util.function.BooleanSupplier;
 
 import static java.lang.System.Logger.Level.*;
 import static java.util.concurrent.CompletableFuture.allOf;
@@ -71,10 +72,25 @@ public class PlatformAutoConfig {
    * Run setting up for testing.
    */
   public void run() {
+    run(() -> true);
+  }
+
+  /**
+   * Configure this datasource, starting containers and enabling schema setup only on the first load.
+   * Check for the first load only after selecting a test platform.
+   */
+  public void run(BooleanSupplier firstRun) {
     determineTestPlatform();
-    if (isKnownPlatform()) {
-      readDbName();
+    if (!isKnownPlatform()) {
+      return;
+    }
+    readDbName();
+    if (firstRun.getAsBoolean()) {
       setupForTesting();
+    } else {
+      Config settings = new Config(db, platform, databaseName, config);
+      settings.skipDdl();
+      platformSetup.setup(settings);
     }
   }
 
