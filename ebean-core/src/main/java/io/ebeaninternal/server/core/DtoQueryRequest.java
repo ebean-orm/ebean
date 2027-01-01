@@ -35,6 +35,7 @@ public final class DtoQueryRequest<T> extends AbstractSqlQueryRequest {
   private final DtoQueryEngine queryEngine;
   private DtoQueryPlan plan;
   private DataReader dataReader;
+  private long executionTimeMicros;
 
   DtoQueryRequest(SpiEbeanServer server, DtoQueryEngine engine, SpiDtoQuery<T> query) {
     super(server, query);
@@ -89,14 +90,18 @@ public final class DtoQueryRequest<T> extends AbstractSqlQueryRequest {
   @Override
   protected void requestComplete() {
     if (plan != null) {
-      long exeMicros = (System.nanoTime() - startNano) / 1000L;
-      plan.collect(exeMicros);
+      executionTimeMicros = (System.nanoTime() - startNano) / 1000L;
+      plan.collect(executionTimeMicros);
       // native SQL only (binder set in executeAsSql); ORM-backed DTO queries
       // capture the query plan via the underlying ORM query plan instead.
-      if (binder != null && plan.collectFor(exeMicros)) {
-        captureBindForQueryPlan(exeMicros);
+      if (binder != null && plan.collectFor(executionTimeMicros)) {
+        captureBindForQueryPlan(executionTimeMicros);
       }
     }
+  }
+
+  long executionTimeMicros() {
+    return executionTimeMicros;
   }
 
   private void captureBindForQueryPlan(long exeMicros) {

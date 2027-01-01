@@ -1579,24 +1579,26 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
   @Override
   public <T> List<T> findDtoList(SpiDtoQuery<T> query) {
     DtoQueryRequest<T> request = new DtoQueryRequest<>(this, dtoQueryEngine, query);
+    List<T> rows;
     try {
       request.initTransIfRequired();
-      return request.findList();
+      rows = request.findList();
     } finally {
       request.endTransIfRequired();
     }
+    long timeMicros = request.executionTimeMicros();
+    if (query.ormQuery() == null && isSlowQuery(timeMicros)) {
+      // Native SQL has no property metadata to identify sensitive bind values.
+      slowQueryListener.process(new DSlowQueryEvent(request.getSql(), timeMicros / 1000L, rows.size(),
+        null, List.of(), query.explicitLabel(), query.profileLocation()));
+    }
+    return rows;
   }
 
   @Nullable
   @Override
   public <T> T findDtoOne(SpiDtoQuery<T> query) {
-    DtoQueryRequest<T> request = new DtoQueryRequest<>(this, dtoQueryEngine, query);
-    try {
-      request.initTransIfRequired();
-      return extractUnique(request.findList());
-    } finally {
-      request.endTransIfRequired();
-    }
+    return extractUnique(findDtoList(query));
   }
 
   /**
@@ -2200,11 +2202,15 @@ public final class DefaultServer implements SpiServer, SpiEbeanServer {
 
   @Override
   public void slowQueryCheck(long timeMicros, int rowCount, SpiQuery<?> query) {
-    if (timeMicros > slowQueryMicros && slowQueryListener != null) {
+    if (isSlowQuery(timeMicros)) {
       List<Object> bindParams = new SlowQueryBindCapture(query).capture();
       slowQueryListener.process(new DSlowQueryEvent(query.getGeneratedSql(), timeMicros / 1000L, rowCount,
         query.parentNode(), bindParams, query.label(), query.profileLocation()));
     }
+  }
+
+  private boolean isSlowQuery(long timeMicros) {
+    return timeMicros > slowQueryMicros && slowQueryListener != null;
   }
 
   @Override
