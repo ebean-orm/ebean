@@ -34,8 +34,12 @@ final class DefaultBeanLoader {
   }
 
   void loadMany(LoadManyRequest loadRequest) {
-    executeQuery(loadRequest, loadRequest.createQuery(server));
-    loadRequest.postLoad();
+    try {
+      executeQuery(loadRequest, loadRequest.createQuery(server));
+      loadRequest.postLoad();
+    } finally {
+      loadRequest.restorePersistenceContext();
+    }
   }
 
   void loadMany(BeanCollection<?> bc, boolean onlyIds) {
@@ -64,7 +68,7 @@ final class DefaultBeanLoader {
     if (pc == null) {
       pc = new DefaultPersistenceContext();
     }
-    parentDesc.contextPutIfAbsent(pc, parentId, parentBean);
+    Object existing = parentDesc.contextPutIfAbsent(pc, parentId, parentBean);
     boolean useManyIdCache = beanCollection != null && parentDesc.isManyPropCaching() && many.isUseCache();
     if (useManyIdCache) {
       final String parentKey = parentDesc.cacheKey(parentId);
@@ -102,7 +106,17 @@ final class DefaultBeanLoader {
       query.orderBy(many.path() + "." +  many.fetchOrderBy());
     }
 
-    server.findOne(query);
+    boolean replaced = existing != null && existing != parentBean;
+    if (replaced) {
+      parentDesc.contextPut(pc, parentId, parentBean);
+    }
+    try {
+      server.findOne(query);
+    } finally {
+      if (replaced) {
+        parentDesc.contextPut(pc, parentId, existing);
+      }
+    }
     if (beanCollection != null) {
       if (beanCollection.checkEmptyLazyLoad()) {
         if (log.isLoggable(DEBUG)) {

@@ -4,6 +4,9 @@ import io.ebean.DB;
 import io.ebean.Transaction;
 import io.ebean.xtest.BaseTestCase;
 import org.junit.jupiter.api.Test;
+import org.tests.model.basic.Customer;
+import org.tests.model.basic.Order;
+import org.tests.model.basic.ResetBasicData;
 
 import java.util.List;
 
@@ -50,6 +53,54 @@ class TestLazyLoadMany extends BaseTestCase {
       transaction.rollback();
     } finally {
       DB.deleteAll(List.of(m0, m1, m2));
+    }
+  }
+
+  @Test
+  void loadHeldReferenceAndManyAfterBulkUpdateAndReRead() {
+    ResetBasicData.reset();
+    Order seedOrder = DB.find(Order.class).setMaxRows(1).findOne();
+    assertThat(seedOrder).isNotNull();
+    Integer orderId = seedOrder.getId();
+    Integer customerId = seedOrder.getCustomer().getId();
+    int expectedOrders = DB.find(Order.class).where().eq("customer.id", customerId).findCount();
+    assertThat(expectedOrders).isGreaterThan(0);
+
+    try (Transaction t0 = DB.beginTransaction()) {
+      // 0. Held reference bean after bulk update WITHOUT re-read (evicted from context)
+      Customer heldEvictedRef = DB.find(Order.class).setUseCache(false).setId(orderId).findOne().getCustomer();
+      DB.update(Customer.class).set("name", "tll-updated-0").where().idEq(customerId).update();
+      assertThat(heldEvictedRef.getName()).isEqualTo("tll-updated-0");
+      t0.rollback();
+    }
+
+    try (Transaction transaction = DB.beginTransaction()) {
+      // 1. Held reference bean not yet loaded before bulk update + re-read
+      Customer heldRef = DB.find(Order.class).setUseCache(false).setId(orderId).findOne().getCustomer();
+      DB.update(Customer.class).set("name", "tll-updated-1").where().idEq(customerId).update();
+      Customer fresh1 = DB.find(Customer.class).setUseCache(false).setId(customerId).findOne();
+      assertThat(fresh1).isNotSameAs(heldRef);
+
+      assertThat(heldRef.getName()).isEqualTo("tll-updated-1");
+      assertThat(DB.find(Customer.class).setUseCache(false).setId(customerId).findOne()).isSameAs(fresh1);
+
+      // 2. Held loaded bean with unloaded @OneToMany before bulk update + re-read
+      Customer heldCustomer = DB.find(Customer.class).setUseCache(false).setId(customerId).findOne();
+      DB.update(Customer.class).set("name", "tll-updated-2").where().idEq(customerId).update();
+      Customer fresh2 = DB.find(Customer.class).setUseCache(false).setId(customerId).findOne();
+      assertThat(fresh2).isNotSameAs(heldCustomer);
+
+      assertThat(heldCustomer.getOrders()).hasSize(expectedOrders);
+      assertThat(DB.find(Customer.class).setUseCache(false).setId(customerId).findOne()).isSameAs(fresh2);
+
+      // 3. Single-bean refreshMany while a different instance occupies the persistence context, and for the current instance
+      DB.refreshMany(heldCustomer, "orders");
+      assertThat(heldCustomer.getOrders()).hasSize(expectedOrders);
+      assertThat(DB.find(Customer.class).setUseCache(false).setId(customerId).findOne()).isSameAs(fresh2);
+      DB.refreshMany(fresh2, "orders");
+      assertThat(fresh2.getOrders()).hasSize(expectedOrders);
+
+      transaction.rollback();
     }
   }
 }

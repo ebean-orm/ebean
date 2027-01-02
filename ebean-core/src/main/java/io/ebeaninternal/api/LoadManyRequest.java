@@ -10,7 +10,9 @@ import io.ebeaninternal.server.deploy.BeanDescriptor;
 import io.ebeaninternal.server.deploy.BeanPropertyAssocMany;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import static java.lang.System.Logger.Level.DEBUG;
 import static java.lang.System.Logger.Level.INFO;
@@ -26,6 +28,7 @@ public final class LoadManyRequest extends LoadRequest {
   private final boolean loadCache;
   private final BeanCollection<?> originCollection;
   private boolean originIncluded;
+  private Map<Object, Object> displacedParents;
 
   /**
    * Construct for lazy loading.
@@ -69,7 +72,7 @@ public final class LoadManyRequest extends LoadRequest {
         idList.add(parentId);
         bc.setLoader(server); // don't use the load buffer again
         if (lazy) {
-          descriptor.contextPutIfAbsent(pc, parentId, parent);
+          ensureParentInContext(descriptor, pc, parentId, parent);
           if (!originIncluded && bc == originCollection) {
             originIncluded = true;
           }
@@ -85,6 +88,27 @@ public final class LoadManyRequest extends LoadRequest {
       BindPadding.padIds(idList);
     }
     return idList;
+  }
+
+  private void ensureParentInContext(BeanDescriptor<?> descriptor, PersistenceContext pc, Object parentId, EntityBean parent) {
+    Object existing = descriptor.contextPutIfAbsent(pc, parentId, parent);
+    if (existing != null && existing != parent) {
+      if (displacedParents == null) {
+        displacedParents = new LinkedHashMap<>();
+      }
+      displacedParents.putIfAbsent(parentId, existing);
+      descriptor.contextPut(pc, parentId, parent);
+    }
+  }
+
+  public void restorePersistenceContext() {
+    if (displacedParents != null) {
+      final var descriptor = many().descriptor();
+      final var pc = loadContext.persistenceContext();
+      for (Map.Entry<Object, Object> entry : displacedParents.entrySet()) {
+        descriptor.contextPut(pc, entry.getKey(), entry.getValue());
+      }
+    }
   }
 
   private BeanPropertyAssocMany<?> many() {
