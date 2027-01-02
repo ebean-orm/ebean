@@ -3,6 +3,7 @@ package io.ebeaninternal.server.loadcontext;
 import io.ebean.CacheMode;
 import io.ebean.bean.BeanCollection;
 import io.ebean.bean.BeanLoader;
+import io.ebean.bean.EntityBean;
 import io.ebean.bean.EntityBeanIntercept;
 import io.ebean.bean.PersistenceContext;
 import io.ebeaninternal.api.*;
@@ -14,7 +15,9 @@ import io.ebeaninternal.server.querydefn.OrmQueryProperties;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Lock;
@@ -255,35 +258,47 @@ final class DLoadBeanContext extends DLoadBaseContext implements LoadBeanContext
         }
       }
       // ensure, that every bean in the batch is in the persistence context.
-      // this may happen, when bean was previously deleted, but the result is not yet committed.
-      List<Object> reincarnatedIds = ensureBatchInContext(ebi);
+      // this may happen, when bean was previously deleted or evicted by a bulk update.
+      Map<Object, Object> displacedById = ensureBatchInContext(ebi);
       try {
         context.desc.ebeanServer().loadBean(new LoadBeanRequest(this, ebi, context.hitCache));
         batch.clear();
       } finally {
-        if (reincarnatedIds != null) {
-          for (Object id : reincarnatedIds) {
-            context.desc.contextClear(persistenceContext, id);
+        if (displacedById != null) {
+          for (Map.Entry<Object, Object> entry : displacedById.entrySet()) {
+            if (entry.getValue() == null) {
+              context.desc.contextClear(persistenceContext, entry.getKey());
+            } else {
+              context.desc.contextPut(persistenceContext, entry.getKey(), entry.getValue());
+            }
           }
         }
       }
     }
 
-    private List<Object> ensureBatchInContext(EntityBeanIntercept ebi) {
-      List<Object> reincarnatedIds = null;
+    private Map<Object, Object> ensureBatchInContext(EntityBeanIntercept ebi) {
+      Map<Object, Object> displacedById = null;
       for (EntityBeanIntercept batchEbi : batch) {
-        Object id = context.desc.getId(batchEbi.owner());
-        if (id != null && context.desc.contextPutIfAbsent(persistenceContext, id, batchEbi.owner()) == null) {
-          if (reincarnatedIds == null) {
-            reincarnatedIds = new ArrayList<>();
-          }
-          reincarnatedIds.add(id);
-          if (CoreLog.markedAsDeleted.isLoggable(DEBUG)) {
-            CoreLog.markedAsDeleted.log(DEBUG, "Temporary adding " + ebi + "to persistence context", new RuntimeException("Temporary adding bean to persistence context"));
+        EntityBean owner = batchEbi.owner();
+        Object id = context.desc.getId(owner);
+        if (id != null) {
+          Object existing = context.desc.contextPutIfAbsent(persistenceContext, id, owner);
+          if (existing != owner) {
+            if (displacedById == null) {
+              displacedById = new LinkedHashMap<>();
+            }
+            if (!displacedById.containsKey(id)) {
+              displacedById.put(id, existing);
+            }
+            if (existing != null) {
+              context.desc.contextPut(persistenceContext, id, owner);
+            } else if (CoreLog.markedAsDeleted.isLoggable(DEBUG)) {
+              CoreLog.markedAsDeleted.log(DEBUG, "Temporary adding " + ebi + "to persistence context", new RuntimeException("Temporary adding bean to persistence context"));
+            }
           }
         }
       }
-      return reincarnatedIds;
+      return displacedById;
     }
   }
 
